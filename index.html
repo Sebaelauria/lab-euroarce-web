@@ -543,6 +543,10 @@ body{padding-bottom:max(env(safe-area-inset-bottom,0px),30px)}
 nav{padding-bottom:calc(9px + max(env(safe-area-inset-bottom,0px),30px))}
 @media(max-height:700px){body{padding-bottom:max(env(safe-area-inset-bottom,0px),24px)}nav{padding-bottom:calc(7px + max(env(safe-area-inset-bottom,0px),24px))}}
 
+
+/* APK de Android: barra de menús casi pegada al borde inferior */
+html.native body{padding-bottom:0}
+html.native:not([data-skin=pop]) nav,html.native[data-skin=pop] nav{margin-bottom:max(4px,env(safe-area-inset-bottom,0px))}
 </style><script>
 /* Voz nativa: en la app instalada (APK) el WebView no trae reconocimiento de voz; se usa el plugin de Android */
 (()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;const P=C.Plugins.SpeechRecognition,T=C.Plugins.TextToSpeech,A=C.Plugins.App;
@@ -702,12 +706,7 @@ function autoC(b,i){const gs=[b*3,b*3+1,b*3+2];
 function dus(g,i,v){DU[g][i]=v;AU[g][i]=false;autoC(Math.floor(g/3),i);duUpd()}
 function dur(b,v){REF[b]=v;duUpd()}
 function duoHTML(){const h=S.hist[calc.id]||[],blk=b=>`<div class="card" data-b="${b}" style="padding:10px;margin-bottom:8px">${refSel('mec',REF[b],'rf'+b,v=>dur(b,v))}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${[['Altura (mm)',0],['Fuerza (kgf)',1],['R. mec (MPa)',2]].map(([t,c])=>{const g=b*3+c;return `<div><b style="font-size:12px">${t}</b>${[0,1,2,3].map(i=>`<input id="d${g}_${i}" class="${AU[g][i]?'au':''}" inputmode="decimal" placeholder="${i+1}" value="${DU[g][i]}" oninput="dus(${g},${i},this.value)" style="padding:6px;font-size:16px;margin:2px 0">`).join('')}<div class="f" id="du${g}" style="font-size:14px;min-height:20px">—</div></div>`}).join('')}</div></div>`;
- return `<button class="back" onclick="back()">‹ Mediciones</button><h1>${calc.n}</h1><style>.au{font-style:italic;color:var(--ac);background:var(--bg)}
-/* APK de Android: barra de menús más cerca del borde inferior */
-html.native body{padding-bottom:0}
-html.native:not([data-skin=pop]) nav{margin-bottom:max(8px,env(safe-area-inset-bottom,0px))}
-html.native[data-skin=pop] nav{margin-bottom:max(8px,env(safe-area-inset-bottom,0px))}
-</style><div class="f" style="margin-bottom:8px">Con dos datos de una pieza (altura, fuerza o R. mec) el tercero se calcula solo y aparece en cursiva.</div><div class="dtabs">${[0,1,2,3].map(b=>`<button class="g" data-t="${b}" onclick="duTab(${b})">Cuadro ${b+1}<i></i></button>`).join('')}</div><div class="duw">${[0,1,2,3].map(blk).join('')}</div><div class="row" style="margin:4px 0 8px"><button class="g" onclick="clr()">Limpiar</button><button class="b" onclick="sv()">Guardar</button></div><h2 style="display:flex;justify-content:space-between;align-items:center">Historial<button class="g" onclick="trend()" style="padding:6px 12px;min-height:0;font-size:14px">Tendencia</button></h2>${h.length?h.slice().reverse().slice(0,30).map(x=>hi(x)).join(''):'<p class="f">Sin registros todavía.</p>'}`}
+ return `<button class="back" onclick="back()">‹ Mediciones</button><h1>${calc.n}</h1><style>.au{font-style:italic;color:var(--ac);background:var(--bg)}</style><div class="f" style="margin-bottom:8px">Con dos datos de una pieza (altura, fuerza o R. mec) el tercero se calcula solo y aparece en cursiva.</div><div class="dtabs">${[0,1,2,3].map(b=>`<button class="g" data-t="${b}" onclick="duTab(${b})">Cuadro ${b+1}<i></i></button>`).join('')}</div><div class="duw">${[0,1,2,3].map(blk).join('')}</div><div class="row" style="margin:4px 0 8px"><button class="g" onclick="clr()">Limpiar</button><button class="b" onclick="sv()">Guardar</button></div><h2 style="display:flex;justify-content:space-between;align-items:center">Historial<button class="g" onclick="trend()" style="padding:6px 12px;min-height:0;font-size:14px">Tendencia</button></h2>${h.length?h.slice().reverse().slice(0,30).map(x=>hi(x)).join(''):'<p class="f">Sin registros todavía.</p>'}`}
 function open_(id){calc=CALCS.find(c=>c.id===id);const d0=(S.dr||{})[id];if(calc.tbl){tbInit();TC=0;if(d0&&d0.TB){TB=d0.TB;TC=d0.TC||0;if(TC===1&&TB.every(x=>x[0]===''))TC=0}}if(calc.duo){duInit();if(d0&&d0.DU&&d0.DU.length===12){DU=d0.DU;REF=d0.REF||REF;if(d0.AU&&d0.AU.length===12)AU=d0.AU}}const q=history.state||{};history[q.c?'replaceState':'pushState']({tab:'med',c:id},'');render();if(d0&&!calc.tbl&&!calc.duo){calc.f.forEach(f=>{const e=document.getElementById('i-'+f[0]);if(!f[3]&&e&&d0[f[0]]!==undefined)e.value=d0[f[0]]});upd()}}
 function vals(){const v={};calc.f.forEach(([k])=>v[k]=parseFloat(String(document.getElementById('i-'+k).value).replace(',','.')));return v}
 function calcHTML(){if(calc.tbl)return tblHTML();if(calc.duo)return duoHTML();const h=S.hist[calc.id]||[];
@@ -1000,7 +999,7 @@ function handle(raw){setSt('thinking');$('vt').textContent=raw;const t=norm(raw)
 })();
 </script><script>
 (()=>{
-const APPV='v50';
+const APPV='v51';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1117,7 +1116,7 @@ window.__appBack=()=>{const sh=document.querySelectorAll('.sheet');if(sh.length)
 /* Si la app arrancó bien, la actualización descargada queda confirmada */
 setTimeout(()=>{try{localStorage.removeItem('ota_boot')}catch(e){}},6000);
 if(!NATIVEX)return;
-const CURV=50,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=51,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
