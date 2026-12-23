@@ -547,6 +547,10 @@ nav{padding-bottom:calc(9px + max(env(safe-area-inset-bottom,0px),30px))}
 /* APK de Android: barra de menús casi pegada al borde inferior */
 html.native body{padding-bottom:0}
 html.native:not([data-skin=pop]) nav,html.native[data-skin=pop] nav{margin-bottom:max(4px,env(safe-area-inset-bottom,0px))}
+
+.mal{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}
+.malb{flex:1;text-align:left;background:none;border:0;padding:0;color:var(--tx);display:flex;flex-direction:column;gap:2px;min-height:0;box-shadow:none}
+.malb b{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 </style><script>
 /* Voz nativa: en la app instalada (APK) el WebView no trae reconocimiento de voz; se usa el plugin de Android */
 (()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;const P=C.Plugins.SpeechRecognition,T=C.Plugins.TextToSpeech,A=C.Plugins.App;
@@ -632,7 +636,7 @@ function calHTML(){
  <div class="hst"><span><b>${wk}</b>días de turno</span><span><b>${lb}</b>libres</span><span><b class="cst">${tdSc?SH[tdSc][0]:'—'}</b>hoy</span></div>
  <section class="cbox"><div class="cnav"><button onclick="mv(-1)" aria-label="Mes anterior">${chev(-1)}</button><div><small>${y}</small><b>${new Date(y,mo,1).toLocaleDateString('es',{month:'long'})}</b></div><button onclick="mv(1)" aria-label="Mes siguiente">${chev(1)}</button></div><div class="grid">${g}</div>
  <div class="leg">${Object.values(SH).map(v=>`<span style="--sc:${v[1]}"><i class="dot"></i>${v[0]}</span>`).join('')}</div></section>
- ${taskCard()}${alCard()}<section class="card csec"><div class="csh"><i>${IS('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')}</i><div><b>Sincronizar con Shifter</b><small>Importá tus turnos desde un archivo .ics</small></div></div><p class="f" style="margin:10px 0 12px">En Shifter exportá tu calendario como archivo .ics y cargalo acá. Los turnos aparecen como eventos en cada día.</p><div class="row"><label class="cimp">${IS('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')}Importar .ics<input type="file" id="ics" accept=".ics,text/calendar" onchange="imp(this)"></label><button class="g" onclick="S.ev={};S.sh={};S.hr={};MSG='';save();render()">Borrar importados</button></div>${MSG?`<p class="hmsg">${MSG}</p>`:''}</section>`}
+ ${taskCard()}${alCard()}${myAlCard()}<section class="card csec"><div class="csh"><i>${IS('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')}</i><div><b>Sincronizar con Shifter</b><small>Importá tus turnos desde un archivo .ics</small></div></div><p class="f" style="margin:10px 0 12px">En Shifter exportá tu calendario como archivo .ics y cargalo acá. Los turnos aparecen como eventos en cada día.</p><div class="row"><label class="cimp">${IS('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')}Importar .ics<input type="file" id="ics" accept=".ics,text/calendar" onchange="imp(this)"></label><button class="g" onclick="S.ev={};S.sh={};S.hr={};MSG='';save();render()">Borrar importados</button></div>${MSG?`<p class="hmsg">${MSG}</p>`:''}</section>`}
 function mv(i){cur=new Date(cur.getFullYear(),cur.getMonth()+i,1);render()}
 function shiftOf(s,h){const t=s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  if(/partid|split/.test(t))return'P';
@@ -746,7 +750,7 @@ function ring(a){if(ringT)return;const b=document.createElement('div');b.id='alb
  document.body.appendChild(b);beep();let n=0;ringT=setInterval(()=>{beep();if(++n>40)stopRing()},1500);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
  try{if(window.Notification&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>r.showNotification('Fin de jornada',{body:'Faltan '+S.al.min+' min para terminar',tag:'fj',requireInteraction:true,vibrate:[300,150,300]}))}catch(e){}}
 function alCheck(){if(!S.al.on)return;const n=Date.now();alarmList(2).forEach(a=>{if(a.off||S.fired[a.k+'_'+a.e])return;if(n>=a.a&&n<a.a+10*60000&&n<a.e){S.fired[a.k+'_'+a.e]=1;save();if((NATIVE&&S.ln&&!S.ln.err&&S.ln.n)||(S.nt&&S.nt.on&&S.nt.sent&&S.nt.sent['fj-'+a.k]===a.a))return;ring(a)}})}
-setInterval(()=>{alCheck();ntSync();lnSync()},15000);setTimeout(()=>{ntSync();lnSync()},3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)alCheck()});
+setInterval(()=>{alCheck();ntSync();lnSync()},15000);setTimeout(()=>{ntSync();lnSync();maSync()},3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)alCheck()});
 const fmtDT=ms=>new Date(ms).toLocaleString('es',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
 function alOn(v){S.al.on=v;save();if(v){unlock();try{window.Notification&&Notification.requestPermission()}catch(e){}}render()}
 function alSkip(k){S.noal[k]=true;save();render()}
@@ -775,7 +779,7 @@ async function lnPerm(){try{let p=await LN.checkPermissions();if(p.display!=='gr
 async function lnChan(){if(lnReady)return;try{await LN.createChannel({id:'fin-jornada',name:'Fin de jornada',description:'Aviso antes de terminar la jornada',importance:5,visibility:1,vibration:true,lights:true});lnReady=true}catch(e){}}
 async function lnSync(force){if(!LN)return;try{const now=Date.now(),L=S.al.on?alarmList(20).filter(a=>!a.off&&a.a>now+5000&&a.a<now+30*86400000).slice(0,40):[],sig=JSON.stringify(L.map(a=>[a.k,a.a]))+S.al.min;if(!force&&sig===lnSig)return;
  if(!(await lnPerm())){S.ln={err:'Falta el permiso de notificaciones.'};save();return}
- await lnChan();const pend=await LN.getPending();if(pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+ await lnChan();const pend=await LN.getPending(),old=pend.notifications.filter(n=>n.id<1000000);if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))});
  const sch=L.map(a=>{const t=new Date(a.e),hm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');return{id:lnId(a.k),title:'Fin de jornada',body:'Faltan '+S.al.min+' min para terminar (termina a las '+hm+')',channelId:'fin-jornada',schedule:{at:new Date(a.a),allowWhileIdle:true},autoCancel:true}});
  if(sch.length)await LN.schedule({notifications:sch});lnSig=sig;S.ln={n:sch.length,t:Date.now()};save()}catch(e){S.ln={err:String(e&&e.message||e)};save()}}
 async function lnTest(){try{if(!(await lnPerm())){S.ln={err:'Falta el permiso de notificaciones.'};save();render();return}await lnChan();await LN.schedule({notifications:[{id:990001,title:'Fin de jornada (prueba)',body:'Así te va a avisar la app, aunque esté cerrada.',channelId:'fin-jornada',schedule:{at:new Date(Date.now()+10000),allowWhileIdle:true}}]});S.lnMsg='Prueba programada: cerrá la app y esperá 10 segundos.'}catch(e){S.lnMsg='No pude programar la prueba: '+String(e&&e.message||e)}save();render()}
@@ -790,6 +794,46 @@ function alClockFail(ms){const d=new Date(ms),pd=x=>String(x).padStart(2,'0'),hh
 function alIcs(){const L=alarmList(60).filter(a=>!a.off&&a.a>Date.now()),z=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
  const b=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MiApp//ES'].concat(...L.map(a=>['BEGIN:VEVENT','UID:fj-'+a.k+'@miapp','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(a.a),'DTEND:'+z(a.a+60000),'SUMMARY:Fin de jornada en '+S.al.min+' min','BEGIN:VALARM','TRIGGER:PT0M','ACTION:AUDIO','END:VALARM','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Fin de jornada','END:VALARM','END:VEVENT'])).concat(['END:VCALENDAR']);
  const u=URL.createObjectURL(new Blob([b.join('\r\n')],{type:'text/calendar'})),x=document.createElement('a');x.href=u;x.download='avisos-fin-de-jornada.ics';document.body.appendChild(x);x.click();x.remove()}
+/* ===== Mis alarmas (programadas por el usuario) ===== */
+S.myal=S.myal||[];S.myalN=S.myalN||0;
+const DNAM=['dom','lun','mar','mié','jue','vie','sáb'],DORD=[1,2,3,4,5,6,0],DLET=['D','L','M','X','J','V','S'];
+const maTime=a=>String(a.h).padStart(2,'0')+':'+String(a.m).padStart(2,'0');
+const maRep=a=>!a.days.length?'Una vez':a.days.length===7?'Todos los días':DORD.filter(d=>a.days.includes(d)).map(d=>DNAM[d]).join(' · ');
+const maNext=(h,m)=>{const t=new Date();t.setHours(h,m,0,0);if(t.getTime()<=Date.now()+1000)t.setDate(t.getDate()+1);return t.getTime()};
+function maBox(html){const o=document.createElement('div');o.className='sheet';o.style.zIndex=30;o.innerHTML='<div>'+html+'</div>';o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o);return o}
+async function maChan(){try{await LN.createChannel({id:'alarma-propia',name:'Alarmas propias',description:'Alarmas que programás vos',importance:5,visibility:1,vibration:true,lights:true})}catch(e){}}
+async function maSync(){if(!LN)return;try{
+ S.myal.forEach(a=>{if(a.on&&!a.days.length&&!(a.at>Date.now()+1000))a.on=false});
+ if(!(await lnPerm())){S.maMsg='Falta el permiso de notificaciones.';save();return}
+ await maChan();const pend=await LN.getPending(),old=pend.notifications.filter(n=>n.id>=1000000&&n.id!==1000005);
+ if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))});
+ const sch=[],mk=(id,a,sc)=>({id,title:a.label||'Alarma',body:'Son las '+maTime(a),channelId:'alarma-propia',schedule:Object.assign({allowWhileIdle:true},sc),autoCancel:true});
+ S.myal.forEach(a=>{if(!a.on)return;const base=1000000+a.id*10;
+  if(!a.days.length)sch.push(mk(base,a,{at:new Date(a.at)}));
+  else if(a.days.length===7)sch.push(mk(base,a,{on:{hour:a.h,minute:a.m}}));
+  else a.days.forEach(d=>sch.push(mk(base+d+1,a,{on:{weekday:d+1,hour:a.h,minute:a.m}})))});
+ if(sch.length)await LN.schedule({notifications:sch});S.maMsg=sch.length?'✅ '+S.myal.filter(a=>a.on).length+' alarma(s) programada(s) en el teléfono. Suenan aunque la app esté cerrada.':'';save()}
+ catch(e){S.maMsg='No pude programar las alarmas: '+String(e&&e.message||e);save()}
+ if(typeof tab!=='undefined'&&tab==='cal'&&!document.querySelector('.sheet'))render()}
+window.maAdd=(d,id)=>{const a=id?S.myal.find(x=>x.id===id):null,v={h:d.h,m:d.m,label:(d.label||'').trim(),days:d.days.slice()};
+ if(a)Object.assign(a,v,{on:true});else S.myal.push(Object.assign({id:++S.myalN,on:true},v));
+ const x=a||S.myal[S.myal.length-1];if(!x.days.length)x.at=maNext(x.h,x.m);else delete x.at;save();maSync();render();
+ toast('Alarma '+maTime(x)+' · '+maRep(x))};
+window.maOn=(id,on)=>{const a=S.myal.find(x=>x.id===id);if(!a)return;a.on=on;if(on&&!a.days.length)a.at=maNext(a.h,a.m);save();maSync();render()};
+window.maDel=id=>ask('¿Borrar esta alarma?','Borrar',()=>{S.myal=S.myal.filter(x=>x.id!==id);save();maSync();render()});
+window.maTest=async()=>{if(!LN){toast('Solo funciona en la app de Android');return}try{if(!(await lnPerm())){toast('Falta el permiso de notificaciones');return}await maChan();await LN.schedule({notifications:[{id:1000005,title:'Alarma (prueba)',body:'Así suenan tus alarmas propias.',channelId:'alarma-propia',schedule:{at:new Date(Date.now()+10000),allowWhileIdle:true}}]});S.maMsg='Prueba programada: cerrá la app y esperá 10 segundos.'}catch(e){S.maMsg='No pude programar la prueba: '+String(e&&e.message||e)}save();render()};
+window.maEdit=id=>{const a=id?S.myal.find(x=>x.id===id):null,d=a?{h:a.h,m:a.m,label:a.label||'',days:a.days.slice()}:{h:(new Date().getHours()+1)%24,m:0,label:'',days:[]};
+ const o=maBox('<b>'+(a?'Editar alarma':'Nueva alarma')+'</b><label style="margin-top:10px">Hora<input id="mat" type="time" value="'+maTime(d)+'" style="font-size:28px;font-weight:700"></label><label>Nombre (opcional)<input id="man" value="'+esc(d.label)+'" placeholder="Ej.: Sacar las piezas del horno"></label><div class="f" style="margin:6px 0">Repetir</div><div id="mar" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"></div><div class="row"><button class="g" id="mac">'+(a?'Borrar':'Cancelar')+'</button><button class="b" id="mas">Guardar</button></div>');
+ const chip=(on,t,k)=>'<button data-k="'+k+'" style="min-height:0;padding:7px 12px;border-radius:999px;font-size:14px;border:1px solid '+(on?'var(--ac)':'var(--bd)')+';background:'+(on?'var(--ac)':'var(--sf)')+';color:'+(on?'#fff':'var(--tx)')+'">'+t+'</button>';
+ const paint=()=>{o.querySelector('#mar').innerHTML=chip(!d.days.length,'Una vez','once')+chip(d.days.length===7,'Todos los días','all')+DORD.map(x=>chip(d.days.includes(x)&&d.days.length<7,DLET[x],x)).join('')};
+ paint();o.querySelector('#mar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='once')d.days=[];else if(k==='all')d.days=[0,1,2,3,4,5,6];else{const x=+k;d.days=d.days.length===7?[x]:d.days.includes(x)?d.days.filter(y=>y!==x):d.days.concat(x)}paint()};
+ o.querySelector('#mac').onclick=()=>{o.remove();if(a)maDel(a.id)};
+ o.querySelector('#mas').onclick=()=>{const v=o.querySelector('#mat').value;if(!/^\d\d:\d\d$/.test(v)){toast('Elegí una hora');return}d.h=+v.slice(0,2);d.m=+v.slice(3,5);d.label=o.querySelector('#man').value;o.remove();maAdd(d,a?a.id:0)}};
+function myAlCard(){const L=S.myal.slice().sort((a,b)=>a.h*60+a.m-b.h*60-b.m),n=L.filter(a=>a.on).length;
+ return `<section class="card csec"><div class="csh"><i>${IS('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.5l3 1.8M5 4.5 2.8 6.7M19 4.5l2.2 2.2"/>')}</i><div><b>Mis alarmas</b><small>${L.length?n+' activa(s)':'Programá una alarma a la hora que quieras'}</small></div></div>
+ ${NATIVE?'':'<p class="f" style="margin:8px 0 0">Las alarmas propias suenan con la app cerrada solo en la app de Android.</p>'}
+ ${L.map(a=>`<div class="mal"><button class="malb" onclick="maEdit(${a.id})"><b>${maTime(a)}</b><span class="f">${esc(a.label||'Alarma')} · ${maRep(a)}</span></button><input type="checkbox" class="sw" aria-label="Activar la alarma de las ${maTime(a)}" ${a.on?'checked':''} onchange="maOn(${a.id},this.checked)"></div>`).join('')}
+ <button class="g" onclick="maEdit(0)" style="margin-top:10px;width:100%">+ Nueva alarma</button>${NATIVE?'<button class="g" onclick="maTest()" style="margin-top:6px;width:100%">🔔 Probar el sonido (10 segundos)</button>':''}${S.maMsg?`<p class="f" style="margin:8px 0 0">${esc(S.maMsg)}</p>`:''}<p class="f" style="margin:8px 0 0;font-size:12px">Para elegir el tono: Ajustes de Android → Apps → Lab Euroarce → Notificaciones → Alarmas propias → Sonido.</p></section>`}
 function alCard(){const now=Date.now(),l=alarmList(14),nx=l.filter(a=>a.a>now&&!a.off)[0],sin=(()=>{let c=0;const t=new Date();for(let i=0;i<14;i++){const x=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),k=key(x.getFullYear(),x.getMonth(),x.getDate()),sc=((S.days[k]||{}).s)||(S.sh||{})[k];if(WK.includes(sc)&&!endOf(k))c++}return c})();
  const f=(c,n)=>`<label class="f" style="display:flex;justify-content:space-between;align-items:center;margin:4px 0">${n}<input type="time" value="${S.al.fe[c]}" onchange="S.al.fe['${c}']=this.value;save();render()" style="width:auto;margin:0;padding:6px"></label>`;
  return `<section class="card csec"><div class="csh"><i>${IS('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>')}</i><div><b>Aviso de fin de jornada</b><small>${S.al.on?'Activado':'Desactivado'}</small></div><input type="checkbox" class="sw" aria-label="Activar aviso de fin de jornada" ${S.al.on?'checked':''} onchange="alOn(this.checked)"></div>
@@ -999,7 +1043,7 @@ function handle(raw){setSt('thinking');$('vt').textContent=raw;const t=norm(raw)
 })();
 </script><script>
 (()=>{
-const APPV='v51';
+const APPV='v52';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1038,12 +1082,12 @@ const _his=hisHTML;hisHTML=function(){const h=_his();if(HSEL)return h;const i=h.
 /* ---- tendencia ---- */
 const pfv=s=>{const x=parseFloat(String(s).replace(',','.'));return isFinite(x)?x:NaN};
 function blkOf(e){const out=[];(e.ex||[]).forEach(l=>{const m=String(l).replace(/<[^>]+>/g,'').match(/^Cuadro \d(?: · ([^:]+?))?: altura ([\d.,]+|—)(?: mm)? · fuerza ([\d.,]+|—)(?: kgf| N)?(?: \(desv\. [\d.,]+\))? · R\. mec ([\d.,]+|—)/);if(m)out.push({ref:(m[1]||'').trim(),a:pfv(m[2]),f:pfv(m[3]),r:pfv(m[4])})});return out}
-window.trendPts=()=>{const pts=[];allRecs().filter(x=>x.id===calc.id).forEach(({k,e})=>{if(calc.duo)blkOf(e).forEach(b=>pts.push({k,ref:b.ref,a:b.a,f:b.f,r:b.r}));else if(isFinite(e.r)){const sd=dapS(e),hu=isFinite(sd)?(e.r/sd-1)*100:0;pts.push({k,ref:(e.ref||'').trim(),r:e.r,s:sd,w:hu>0.05})}});return pts};
+window.trendPts=()=>{const pts=[];allRecs().filter(x=>x.id===calc.id).forEach(({k,e})=>{if(calc.duo)blkOf(e).forEach(b=>pts.push({k,ref:b.ref,a:b.a,f:b.f,r:b.r}));else if(isFinite(e.r)){const sd=dapS(e),hu=isFinite(sd)?(e.r/sd-1)*100:0;pts.push({k,ref:(e.ref||'').trim(),r:e.r,s:sd,w:hu>0.05,pr:isFinite(e.p)?e.p:NaN})}});return pts};
 window.refOk=(ref,p)=>Array.isArray(ref)?ref.includes(p.ref):(ref==='*'||p.ref===(ref==='__none'?'':ref));
 window.trendModel=(ref,met)=>{met=met||'r';const pts=trendPts().filter(p=>refOk(ref,p)&&isFinite(p[met])).slice(-60);return{met,pts,v:pts.map(p=>p[met])}};
 function trendSVG(m){const n=m.v.length;if(n<2)return '<p class="f" style="margin:14px 0">Hacen falta al menos 2 registros con esta referencia para ver la tendencia'+(n?' (hay '+n+')':'')+'.</p>';
  const v=m.v,mn=Math.min(...v),mx=Math.max(...v),pad=(mx-mn)||Math.abs(mx)*.05||1,lo=mn-pad*.2,hi2=mx+pad*.2,W=320,H=160,L=40,Rr=10,T=12,B=22;
- const dc=calc.duo?(m.met==='a'?1:2):(calc.dec!==undefined?calc.dec:2),u=calc.duo?({r:'MPa',f:'kgf',a:'mm'})[m.met]:(calc.u||'');
+ const dc=calc.duo?(m.met==='a'?1:2):(m.met==='pr'?1:(calc.dec!==undefined?calc.dec:2)),u=calc.duo?({r:'MPa',f:'kgf',a:'mm'})[m.met]:(m.met==='pr'?'kg/cm²':(calc.u||''));
  const X=i=>L+(W-L-Rr)*i/(n-1),Y=y=>T+(H-T-B)*(1-(y-lo)/(hi2-lo)),avg=v.reduce((a,b)=>a+b)/n,sd=Math.sqrt(v.reduce((a,b)=>a+(b-avg)*(b-avg),0)/(n-1)),f1=x=>x.toFixed(1);
  const line=v.map((y,i)=>(i?'L':'M')+f1(X(i))+' '+f1(Y(y))).join(' '),dots=v.map((y,i)=>'<circle cx="'+f1(X(i))+'" cy="'+f1(Y(y))+'" r="'+(i===n-1?4.5:2.8)+'" fill="var(--ac)"/>').join('');
  const tx=(x,y,t,a)=>'<text x="'+x+'" y="'+y+'" font-size="10" fill="var(--mu)"'+(a?' text-anchor="end"':'')+'>'+t+'</text>';
@@ -1056,7 +1100,7 @@ window.trendMulti=(refs,all,met)=>{const pts=trendPts().filter(p=>refs.includes(
  const days=[...new Set(pts.map(p=>p.k))].sort(),nd=days.length;
  const SR=refs.map(r=>{const mine=pts.filter(p=>p.ref===r),by={};mine.forEach(p=>{(by[p.k]=by[p.k]||[]).push(p[met])});return{r,c:TCOL[all.indexOf(r)%TCOL.length],v:mine.map(p=>p[met]),dd:Object.keys(by).sort().map(k=>({x:days.indexOf(k),y:by[k].reduce((a,b)=>a+b,0)/by[k].length}))}}).filter(x=>x.v.length);
  const ys=[].concat(...SR.map(x=>x.dd.map(d=>d.y))),mn=Math.min(...ys),mx=Math.max(...ys),pad=(mx-mn)||Math.abs(mx)*.05||1,lo=mn-pad*.2,hi2=mx+pad*.2,W=320,H=170,L=40,Rr=10,T=12,B=22,f1=x=>x.toFixed(1);
- const dc=calc.duo?(met==='a'?1:2):(calc.dec!==undefined?calc.dec:2),u=calc.duo?({r:'MPa',f:'kgf',a:'mm'})[met]:(calc.u||'');
+ const dc=calc.duo?(met==='a'?1:2):(met==='pr'?1:(calc.dec!==undefined?calc.dec:2)),u=calc.duo?({r:'MPa',f:'kgf',a:'mm'})[met]:(met==='pr'?'kg/cm²':(calc.u||''));
  const X=i=>L+(W-L-Rr)*(nd>1?i/(nd-1):.5),Y=y=>T+(H-T-B)*(1-(y-lo)/(hi2-lo));
  const tx=(x,y,t,a)=>'<text x="'+x+'" y="'+y+'" font-size="10" fill="var(--mu)"'+(a?' text-anchor="end"':'')+'>'+t+'</text>';
  const ln=SR.map(x=>(x.dd.length>1?'<path d="'+x.dd.map((d,i)=>(i?'L':'M')+f1(X(d.x))+' '+f1(Y(d.y))).join(' ')+'" fill="none" stroke="'+x.c+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>':'')+x.dd.map(d=>'<circle cx="'+f1(X(d.x))+'" cy="'+f1(Y(d.y))+'" r="3.2" fill="'+x.c+'"/>').join('')).join('');
@@ -1085,7 +1129,7 @@ window.cmpHTML=cmpHTML;
 window.trend=()=>{const all=trendPts();if(!all.length){toast('Todavía no hay registros guardados');return}
  const cnt={};all.forEach(p=>{cnt[p.ref]=(cnt[p.ref]||0)+1});const refs=Object.keys(cnt).sort((a,b)=>((a==='')-(b===''))||a.localeCompare(b));
  let sel=new Set((typeof RFL==='string'&&RFL&&cnt[RFL])?[RFL]:refs),met=isDap(calc.id)?'c':'r';
- const o=sheet('<b>'+esc(calc.n)+'</b><div class="f" style="margin-top:8px">Referencias · tocá para elegir una o varias</div><div id="trr" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px"></div>'+(calc.duo?'<label>Medida<select class="rs" id="trm"><option value="r">R. mec (MPa)</option><option value="f">Fuerza (kgf)</option><option value="a">Altura (mm)</option></select></label>':isDap(calc.id)?'<label>Medida<select class="rs" id="trm"><option value="c" selected>Comparar antes y después</option><option value="r">Densidad aparente</option><option value="s">Aparente en seco</option></select></label>':'')+'<div id="trc"></div><div class="row" style="margin-top:12px"><span class="f">Incluye todo el historial guardado</span><button class="b" onclick="this.closest(\'.sheet\').remove()">Cerrar</button></div>');
+ const o=sheet('<b>'+esc(calc.n)+'</b><div class="f" style="margin-top:8px">Referencias · tocá para elegir una o varias</div><div id="trr" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px"></div>'+(calc.duo?'<label>Medida<select class="rs" id="trm"><option value="r">R. mec (MPa)</option><option value="f">Fuerza (kgf)</option><option value="a">Altura (mm)</option></select></label>':isDap(calc.id)?'<label>Medida<select class="rs" id="trm"><option value="c" selected>Comparar antes y después</option><option value="r">Densidad aparente</option><option value="s">Aparente en seco</option><option value="pr">Presión de prensado</option></select></label>':'')+'<div id="trc"></div><div class="row" style="margin-top:12px"><span class="f">Incluye todo el historial guardado</span><button class="b" onclick="this.closest(\'.sheet\').remove()">Cerrar</button></div>');
  const paint=()=>{o.querySelector('#trr').innerHTML=['all','none'].map(a=>'<button data-a="'+a+'" style="min-height:0;padding:6px 12px;border-radius:999px;font-size:13px;border:1px dashed var(--bd);background:transparent;color:var(--mu)">'+(a==='all'?'Todas':'Ninguna')+'</button>').join('')+refs.map((r,i)=>{const on=sel.has(r),c=TCOL[i%TCOL.length];return '<button data-i="'+i+'" style="min-height:0;padding:6px 12px;border-radius:999px;font-size:13px;border:1px solid '+(on?c:'var(--bd)')+';background:'+(on?c:'var(--sf)')+';color:'+(on?'#fff':'var(--tx)')+'">'+esc(r||'Sin referencia')+' ('+cnt[r]+')</button>'}).join('')};
  const draw=()=>{const rs=refs.filter(r=>sel.has(r)),c=o.querySelector('#trc');if(!rs.length){c.innerHTML='<p class="f" style="margin:14px 0">Elegí al menos una referencia.</p>';return}c.innerHTML=met==='c'?cmpHTML(rs):rs.length===1?trendSVG(trendModel(rs,met)):trendMulti(rs,refs,met)};
  paint();o.querySelector('#trr').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='all')sel=new Set(refs);else if(b.dataset.a==='none')sel=new Set();else{const r=refs[+b.dataset.i];sel.has(r)?sel.delete(r):sel.add(r)}paint();draw()};const tm=o.querySelector('#trm');if(tm)tm.onchange=e=>{met=e.target.value;draw()};draw()};
@@ -1116,7 +1160,7 @@ window.__appBack=()=>{const sh=document.querySelectorAll('.sheet');if(sh.length)
 /* Si la app arrancó bien, la actualización descargada queda confirmada */
 setTimeout(()=>{try{localStorage.removeItem('ota_boot')}catch(e){}},6000);
 if(!NATIVEX)return;
-const CURV=51,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=52,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
