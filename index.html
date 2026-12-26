@@ -556,48 +556,6 @@ html.native:not([data-skin=pop]) nav,html.native[data-skin=pop] nav{margin-botto
 .crono .cl{font-size:14px;color:var(--mu);font-weight:600}
 .crono .ct{font-size:46px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 8px;line-height:1.1}
 .crono .row{gap:8px}.crono button{flex:1;min-height:54px;font-size:17px}.crono button.stop{background:#dc2626!important;border-color:#dc2626!important;color:#fff}
-/* PETROL64: rediseño completo azul petróleo (sin cambiar funcionalidad) */
-[data-skin=petrol]{--bg:#f4f8f9;--sf:#ffffff;--tx:#102a33;--mu:#5d7680;--bd:#dce8ec;--ac:#0b5563;--M:#f59e0b;--T:#0284c7;--N:#4f46e5;--L:#059669;--P:#db2777;color-scheme:light}
-[data-skin=petrol] body{background:linear-gradient(180deg,#eaf3f5 0,#f7fbfc 240px,#f4f8f9 100%) fixed;color:var(--tx)}
-[data-skin=petrol] .card{border:1px solid var(--bd);border-radius:20px;box-shadow:0 1px 2px rgba(11,85,99,.05),0 12px 24px -18px rgba(11,85,99,.35)}
-[data-skin=petrol] button.b{background:linear-gradient(160deg,#0e6b7d,#0a4a57);border-radius:999px;padding:13px 20px;font-weight:700;box-shadow:0 10px 20px -12px rgba(11,85,99,.7)}
-[data-skin=petrol] button.g{border-radius:999px;border:1px solid var(--bd);background:#fff;color:var(--tx)}
-[data-skin=petrol] input,[data-skin=petrol] select,[data-skin=petrol] textarea{border:1px solid var(--bd);border-radius:14px;background:#fbfdfe}
-[data-skin=petrol] input:focus,[data-skin=petrol] select:focus{outline:2px solid rgba(14,116,144,.35);border-color:#0e7490}
-[data-skin=petrol] nav{margin:0 12px calc(10px + env(safe-area-inset-bottom,0px));border:1px solid var(--bd);border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);box-shadow:0 14px 30px -18px rgba(11,85,99,.55);padding:5px}
-[data-skin=petrol] nav button{border-radius:999px;padding:7px 0 6px;color:var(--mu)}
-[data-skin=petrol] nav button.on{background:linear-gradient(160deg,#0e6b7d,#0a4a57);color:#fff}
-[data-skin=petrol] nav button.on span{background:transparent}
-[data-skin=petrol] #vf{color:var(--ac)}
-[data-skin=petrol] nav #vf.on{color:#dc2626}
-[data-skin=petrol] .rbox{background:linear-gradient(160deg,#e6f4f6,#f4fbfc);border:1px solid #c8e2e8;border-radius:20px}
-[data-skin=petrol] .rbox .res{color:#0a4a57;font-size:40px;letter-spacing:-1px}
-[data-skin=petrol] #rtop{background:#fff;border-color:#c8e2e8;color:#0a4a57}
-[data-skin=petrol] .back{color:var(--ac);font-weight:700}
-[data-skin=petrol] .skb{background:#fff;border:1px solid var(--bd);color:var(--ac)}
-[data-skin=petrol] .sheet>div{border-radius:24px 24px 0 0}
-[data-skin=petrol] .rf{background:#e6f4f6;color:#0a4a57}
-/* Inicio: las 10 mediciones en una pantalla, sin scroll */
-main#m.home-screen{overflow:hidden}
-.h64{display:flex;flex-direction:column;height:100%;gap:10px}
-.h64h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.h64h .f{margin:0;text-transform:uppercase;letter-spacing:1.6px;font-size:10.5px;font-weight:800;color:var(--ac)}
-.h64h h1{margin:2px 0 0;font-size:30px;letter-spacing:-.8px;line-height:1.05}
-.h64sh{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 12px;border-radius:999px;background:#e0f2f7;color:#0a4a57;font:700 12.5px system-ui;border:1px solid #c8e2e8}
-.h64g{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr);gap:9px;min-height:0}
-.t64{position:relative;text-align:left;border:1px solid var(--bd);border-radius:18px;background:var(--sf);color:var(--tx);padding:10px 12px;display:flex;flex-direction:column;justify-content:center;gap:1px;box-shadow:0 1px 2px rgba(11,85,99,.05),0 10px 20px -16px rgba(11,85,99,.4);min-height:0;overflow:hidden}
-.t64:active{transform:scale(.985)}
-.t64 i{width:30px;height:30px;border-radius:50%;background:#e6f4f6;color:var(--ac);display:grid;place-items:center;margin-bottom:3px}
-.t64 i .ic{width:17px;height:17px}
-.t64 b{font-size:13.5px;line-height:1.15}
-.t64 .v{font-size:19px;font-weight:800;letter-spacing:-.4px;line-height:1.15}
-.t64 .v small{font-size:11px;font-weight:600;color:var(--mu)}
-.t64 .s{font-size:11px;color:var(--mu)}
-.t64 em{position:absolute;top:9px;right:10px;font-style:normal;font:700 11px system-ui;color:var(--ac);background:#e6f4f6;border-radius:999px;padding:2px 8px}
-.t64 .dot{position:absolute;top:11px;right:12px;width:8px;height:8px;border-radius:50%;background:#22c55e}
-.t64.lv{border-color:#0e7490;box-shadow:0 0 0 1.5px #0e7490 inset}
-.t64.lv .s{color:#0e7490;font-weight:700}
-@media(max-height:700px){.h64h h1{font-size:25px}.t64 i{display:none}.t64 .v{font-size:17px}}
 </style><script>
 /* Voz nativa: en la app instalada (APK) el WebView no trae reconocimiento de voz; se usa el plugin de Android */
 (()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;const P=C.Plugins.SpeechRecognition,T=C.Plugins.TextToSpeech,A=C.Plugins.App;
@@ -731,14 +689,11 @@ function editDay(k){SD=k;const s=S.days[k]||{},ev=S.ev[k]||[];
  o.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{sel=b.dataset.c;pt();o.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
  o.querySelector('#cl').onclick=()=>{delete S.days[k];save();o.remove();render()};
  o.querySelector('#ok').onclick=()=>{S.noal=S.noal||{};if(o.querySelector('#alk').checked)delete S.noal[k];else S.noal[k]=true;S.days[k]={s:sel,note:o.querySelector('#nt').value};save();o.remove();render()}}
-function medHTML(){const IC=ICONS,NM={dar:['Densidad redondas','g/cc'],dre:['Densidad rectangulares','g/cc'],abs:['Absorción','%'],gra:['Granulometría','% retenido'],mec:['Resistencia mec.','kg/cm²'],con:['Contracción','%'],rec:['Rechazo','%'],ata:['Densidad atomizado','g/cc'],cal:['Calcimetría','%'],hum:['Humedad','ml']};
+function medHTML(){const IC=ICONS,NM={dar:['Redondas','dens. aparente'],dre:['Rectangulares','dens. aparente'],abs:['Absorción','de agua'],gra:['Granulometría','por tamices'],mec:['Resistencia','mecánica'],con:['Contracción','lineal'],rec:['Rechazo','de barbotina'],ata:['Atomizado','densidad'],cal:['Calcimetría','% carbonatos'],hum:['Humedad','agua a agregar']};
  const live=c=>{const d=(S.dr||{})[c.id];if(!d)return false;if(d.TB)return d.TB.some(r=>r.some(Boolean));if(d.DU)return d.DU.some(x=>x.some(Boolean));return(c.f||[]).some(f=>!f[3]&&d[f[0]]!==undefined&&d[f[0]]!==''&&d[f[0]]!==(f[2]!==undefined?String(f[2]).replace('.',','):''))};
- const dt=new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
- const tk=todayK(),sh=((S.days[tk]||{}).s)||(S.sh||{})[tk];
- const shTxt=sh&&SH[sh]?SH[sh][0]:'Sin turno cargado';
- const last=c=>{const h=S.hist[c.id]||[];for(let i=h.length-1;i>=0;i--)if(isFinite(h[i].r))return h[i];return null};
- return `<div class="h64"><div class="h64h"><div><div class="f">Lab Euroarce</div><h1>Laboratorio</h1><span class="h64sh">● ${shTxt} · ${dt}</span></div><div class="hr">${skb()}</div></div><div class="h64g">`+CALCS.map(c=>{const nm=NM[c.id]||[c.n,c.u||''],lv=live(c),e=last(c),n=(S.hist[c.id]||[]).length;
-  return `<button class="t64 ${lv?'lv':''}" onclick="open_('${c.id}')"><i>${IC[c.id]||ICONS.rec}</i>${lv?'<span class="dot"></span>':n?`<em>${n}</em>`:''}<b>${nm[0]}</b>${e?`<span class="v">${fmt(e.r,c.dec!=null?c.dec:2)} <small>${nm[1]}</small></span><span class="s">${lv?'● en curso':'último valor'}</span>`:`<span class="s">${lv?'● en curso':'sin registros'}</span>`}</button>`}).join('')+`</div></div>`}
+ const dt=new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'});
+ const ranked=CALCS.map((c,i)=>({...c,_i:i,_count:(S.hist[c.id]||[]).length})).sort((a,b)=>b._count-a._count||a._i-b._i);
+ return `<div class="mh"><div><div class="f">LABORATORIO · ${dt}</div><h1>Mediciones</h1></div><div class="hr">${skb()}</div></div><div class="mst"><span><b>${CALCS.reduce((a,c)=>a+(S.hist[c.id]||[]).length,0)}</b> registros</span><span><b>${CALCS.filter(live).length}</b> en curso</span></div><div class="mx">`+ranked.map((c,i)=>{const n=c._count,nm=NM[c.id]||[c.n,''],lv=live(c),size=i<2?'major':i<4?'medium':'compact';return `<button class="mt ${size} ${lv?'lv':''}" style="animation-delay:${i*35}ms" onclick="open_('${c.id}')"><i>${IC[c.id]||ICONS.rec}</i>${n?`<em>${n}</em>`:''}<span><b>${nm[0]}</b><small>${lv?'● en curso':nm[1]}</small></span></button>`}).join('')+`</div><p class="f mfo">Acceso rápido · micrófono disponible</p>`}
 let TB=[],TC=0,TVX=0,TVV=0;const tbInit=()=>{TC=0;TVX=0;TB=Array.from({length:(calc&&calc.rows)||20},()=>['','']);};
 const pf=s=>parseFloat(String(s).replace(',','.'));
 function tvals(){return TB.map(r=>calc.rf(pf(r[0]),pf(r[1])))}
@@ -938,12 +893,12 @@ function dayParts(k){const [y,m,d]=k.split('-').map(Number),dt=new Date(y,m-1,d)
  const rel=k===todayK()?'Hoy':k===key(yd.getFullYear(),yd.getMonth(),yd.getDate())?'Ayer':'';
  return {d,rel,wd:dt.toLocaleDateString('es',{weekday:'short'}).replace('.','').toUpperCase(),wl:cap(dt.toLocaleDateString('es',{weekday:'long'})),dm:dt.toLocaleDateString('es',{day:'numeric',month:'short'}).replace('.',''),mo:cap(dt.toLocaleDateString('es',{weekday:'long'})),moY:cap(dt.toLocaleDateString('es',{month:'long',year:'numeric'})),full:cap(dt.toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}))}}
 
-const SKINS=[['petrol','Petróleo','Azul petróleo y blanco, dragón verde',['#0b5563','#22c55e','#f4f8f9']],['menta','Cobalto','Porcelana clara, azul cobalto y ámbar',['#2f4bff','#ff7a1a','#eef1f8']],['noche','Noche','Oscura, cobalto brillante',['#080b19','#6f86ff','#121831']],['pop','Pop','Colorida, bordes gruesos y sombras duras',['#fff4d6','#ff5a36','#ffd166']]];
+const SKINS=[['menta','Cobalto','Porcelana clara, azul cobalto y ámbar',['#2f4bff','#ff7a1a','#eef1f8']],['noche','Noche','Oscura, cobalto brillante',['#080b19','#6f86ff','#121831']],['pop','Pop','Colorida, bordes gruesos y sombras duras',['#fff4d6','#ff5a36','#ffd166']]];
 const skb=()=>'<button class="skb" onclick="skinOpen()" aria-label="Cambiar aspecto">'+IS('<circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 20.5a2 2 0 0 1 0-4h1.5a2.5 2.5 0 0 0 2.5-2.5"/>')+'</button>';
-function applySkin(){const k=S.skin||'petrol',sk=SKINS.find(x=>x[0]===k)||SKINS[0];document.documentElement.dataset.skin=sk[0];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=sk[3][0]}
+function applySkin(){const k=S.skin||'menta',sk=SKINS.find(x=>x[0]===k)||SKINS[0];document.documentElement.dataset.skin=sk[0];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=sk[3][0]}
 function setSkin(k){S.skin=k;save();applySkin();const o=document.querySelector('.sheet');if(o)o.remove();render()}
 function skinOpen(){const o=document.createElement('div');o.className='sheet';o.onclick=e=>{if(e.target===o)o.remove()};
- o.innerHTML='<div><b>Aspecto de la app</b><p class="f" style="margin:4px 0 12px">Tocá uno para probarlo al instante. Podés cambiarlo cuando quieras.</p>'+SKINS.map(x=>`<button class="g sk ${(S.skin||'petrol')===x[0]?'on':''}" onclick="setSkin('${x[0]}')"><span class="sw">${x[3].map(c=>`<i style="background:${c}"></i>`).join('')}</span><span><b>${x[1]}</b><br><span class="f">${x[2]}</span></span></button>`).join('')+'</div>';document.body.appendChild(o)}
+ o.innerHTML='<div><b>Aspecto de la app</b><p class="f" style="margin:4px 0 12px">Tocá uno para probarlo al instante. Podés cambiarlo cuando quieras.</p>'+SKINS.map(x=>`<button class="g sk ${(S.skin||'menta')===x[0]?'on':''}" onclick="setSkin('${x[0]}')"><span class="sw">${x[3].map(c=>`<i style="background:${c}"></i>`).join('')}</span><span><b>${x[1]}</b><br><span class="f">${x[2]}</span></span></button>`).join('')+'</div>';document.body.appendChild(o)}
 applySkin();
 history.replaceState({tab:'med',c:null},'');render();
 </script>
@@ -1112,7 +1067,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<1500)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v64';
+const APPV='v65';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1453,7 +1408,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=64,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=65,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
