@@ -1067,7 +1067,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<1500)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v61';
+const APPV='v62';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1110,8 +1110,15 @@ function rngChecks(){
  try{
  if(calc.id==='dar'||calc.id==='dre'){
   const r=rngRef(RFL);if(!r||!r.rg)return RFL?[]:[['near','Elegí una referencia para ver el rango']];
-  const o=R(calc.c(vals()));
-  if(isFinite(o.s))push(rngSt(o.s,r.rg.dap[0],r.rg.dap[1]),rngTxt('Dap seco',o.s,3,'g/cc',r.rg.dap[0],r.rg.dap[1]));
+  const o=R(calc.c(vals())),H=vals().H;
+  if(isFinite(H)&&H>0){
+   /* Pieza en húmedo: en redondas la dap en seco calculada va más alta (1,960-1,967) */
+   if(isFinite(o.s)){const lo=calc.id==='dar'?1.960:r.rg.dap[0],hi=calc.id==='dar'?1.967:r.rg.dap[1];
+    push(rngSt(o.s,lo,hi),rngTxt('Dap seco (en húmedo)',o.s,3,'g/cc',lo,hi))}
+  }else if(isFinite(o.r)){
+   /* Pieza seca (humedad 0 o vacía): la dap tiene que estar en 1,940-1,960 */
+   push(rngSt(o.r,r.rg.dap[0],r.rg.dap[1]),rngTxt('Dap (en seco)',o.r,3,'g/cc',r.rg.dap[0],r.rg.dap[1]));
+  }
   const pr=calc.id==='dar'?r.rg.prRed:r.rg.prRec;
   if(isFinite(o.p))push(rngSt(o.p,pr[0],pr[1]),rngTxt('Presión',o.p,0,'kg/cm²',pr[0],pr[1]));
  }else if(calc.id==='abs'){
@@ -1335,7 +1342,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=61,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=62,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
