@@ -708,7 +708,7 @@ function tblHTML(){const h=S.hist[calc.id]||[];
  return `<button class="back" onclick="back()">‹ Mediciones</button><h1>${calc.n}</h1><div class="card">${isCR(calc.id)?'':refSel(calc.id,RFL,'refl',v=>{RFL=v;upd()})}<div class="f">${calc.fo}</div><table class="tb"><colgroup>${isCR(calc.id)?'<col style="width:31%">':''}<col style="width:8%"><col><col><col style="width:17%"></colgroup><tr class="f">${isCR(calc.id)?'<td>Referencia</td>':''}<td>#</td><td>${calc.tbl[0]}</td><td>${calc.tbl[1]}</td><td style="text-align:right"><b>Resultado</b></td></tr>${TB.map((r,i)=>`<tr data-i="${i}">${isCR(calc.id)?conRef(i,r[2]):''}<td class="f">${i+1}</td><td><input inputmode="decimal" value="${r[0]}" oninput="tbs(${i},0,this.value)" style="margin:2px 4px 2px 0;padding:8px"></td><td><input inputmode="decimal" value="${r[1]}" oninput="tbs(${i},1,this.value)" style="margin:2px 4px 2px 0;padding:8px"></td><td id="r${i}" class="gv" style="text-align:right;white-space:nowrap">—</td></tr>`).join('')}</table><div class="row" style="margin:10px 0">${calc.rows?'':`<button class="g" onclick="addPz()">+ Pieza</button>`}<button class="g" onclick="clr()">Limpiar</button></div><div class="f" id="rs" style="display:none"></div><div class="f" id="ex"></div><div style="margin-top:10px"><button class="b" onclick="sv()">Guardar</button></div></div><h2 style="display:flex;justify-content:space-between;align-items:center">Historial<button class="g" onclick="trend()" style="padding:6px 12px;min-height:0;font-size:14px">Tendencia</button></h2>${h.length?h.slice().reverse().slice(0,30).map(x=>hi(x)).join(''):'<p class="f">Sin registros todavía.</p>'}`}
 let DU=[],AU=[],REF=['','','',''],CB=0;const duInit=()=>{DU=Array.from({length:12},()=>['','','','']);AU=Array.from({length:12},()=>[false,false,false,false]);REF=['','','',''];CB=0};
 function stat(a){a=a.map(pf).filter(isFinite);const n=a.length;if(!n)return null;const m=a.reduce((p,c)=>p+c)/n;return{m,sd:n>1?Math.sqrt(a.reduce((p,c)=>p+(c-m)*(c-m),0)/(n-1)):NaN,n}}
-function duSum(){const ex=[];let r=NaN;for(let b=0;b<4;b++){const s=[0,1,2].map(c=>stat(DU[b*3+c]));if(!s.some(Boolean))continue;const f=(x,u,d)=>x?fmt(x.m,u==='mm'?1:2)+' '+u+(d&&isFinite(x.sd)?' (desv. '+fmt(x.sd,2)+')'+(u==='MPa'&&x.sd>2.5?' ⚠':''):''):'—';ex.push('Cuadro '+(b+1)+(REF[b]?' · '+REF[b]:'')+': altura '+f(s[0],'mm')+' · fuerza '+f(s[1],'kgf',1)+' · R. mec '+f(s[2],'MPa',1));if(!isFinite(r))r=(s[2]||s[1]||s[0]).m}return ex.length?{r,ex}:NaN}
+function duSum(){const ex=[];let r=NaN;for(let b=0;b<4;b++){const s=[0,1,2].map(c=>stat(DU[b*3+c]));if(!s.some(Boolean))continue;const f=(x,u,d)=>x?fmt(x.m,u==='mm'?1:2)+' '+u+(d&&isFinite(x.sd)?' (desv. '+fmt(x.sd,2)+')'+(u==='kg/cm²'&&x.sd>2.5?' ⚠':''):''):'—';ex.push('Cuadro '+(b+1)+(REF[b]?' · '+REF[b]:'')+': altura '+f(s[0],'mm')+' · fuerza '+f(s[1],'kgf',1)+' · R. mec '+f(s[2],'kg/cm²',1));if(!isFinite(r))r=(s[2]||s[1]||s[0]).m}return ex.length?{r,ex}:NaN}
 function duUpd(){if(calc&&calc.duo){(S.dr=S.dr||{})[calc.id]={DU:DU,REF:REF,AU:AU};save()}DU.forEach((a,g)=>{const x=stat(a),e=document.getElementById('du'+g);if(e)e.innerHTML=x?'<b>'+fmt(x.m,g%3?2:1)+'</b>'+(g%3?' <span'+(g%3===2&&x.sd>2.5?' class="bad"':'')+'>±'+fmt(x.sd,2)+'</span>':''):'—'})}
 const KR=34.323275;
 function autoC(b,i){const gs=[b*3,b*3+1,b*3+2];
@@ -720,7 +720,7 @@ function autoC(b,i){const gs=[b*3,b*3+1,b*3+2];
  gs.forEach(g=>{const e=document.getElementById('d'+g+'_'+i);if(e){if(document.activeElement!==e)e.value=DU[g][i];e.classList.toggle('au',AU[g][i])}})}
 function dus(g,i,v){DU[g][i]=v;AU[g][i]=false;autoC(Math.floor(g/3),i);duUpd()}
 function dur(b,v){REF[b]=v;duUpd()}
-function duoHTML(){const h=S.hist[calc.id]||[],blk=b=>`<div class="card" data-b="${b}" style="padding:10px;margin-bottom:8px">${refSel('mec',REF[b],'rf'+b,v=>dur(b,v))}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${[['Altura (mm)',0],['Fuerza (kgf)',1],['R. mec (MPa)',2]].map(([t,c])=>{const g=b*3+c;return `<div><b style="font-size:12px">${t}</b>${[0,1,2,3].map(i=>`<input id="d${g}_${i}" class="${AU[g][i]?'au':''}" inputmode="decimal" placeholder="${i+1}" value="${DU[g][i]}" oninput="dus(${g},${i},this.value)" style="padding:6px;font-size:16px;margin:2px 0">`).join('')}<div class="f" id="du${g}" style="font-size:14px;min-height:20px">—</div></div>`}).join('')}</div></div>`;
+function duoHTML(){const h=S.hist[calc.id]||[],blk=b=>`<div class="card" data-b="${b}" style="padding:10px;margin-bottom:8px">${refSel('mec',REF[b],'rf'+b,v=>dur(b,v))}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${[['Altura (mm)',0],['Fuerza (kgf)',1],['R. mec (kg/cm²)',2]].map(([t,c])=>{const g=b*3+c;return `<div><b style="font-size:12px">${t}</b>${[0,1,2,3].map(i=>`<input id="d${g}_${i}" class="${AU[g][i]?'au':''}" inputmode="decimal" placeholder="${i+1}" value="${DU[g][i]}" oninput="dus(${g},${i},this.value)" style="padding:6px;font-size:16px;margin:2px 0">`).join('')}<div class="f" id="du${g}" style="font-size:14px;min-height:20px">—</div></div>`}).join('')}</div></div>`;
  return `<button class="back" onclick="back()">‹ Mediciones</button><h1>${calc.n}</h1><style>.au{font-style:italic;color:var(--ac);background:var(--bg)}</style><div class="f" style="margin-bottom:8px">Con dos datos de una pieza (altura, fuerza o R. mec) el tercero se calcula solo y aparece en cursiva.</div><div class="dtabs">${[0,1,2,3].map(b=>`<button class="g" data-t="${b}" onclick="duTab(${b})">Cuadro ${b+1}<i></i></button>`).join('')}</div><div class="duw">${[0,1,2,3].map(blk).join('')}</div><div class="row" style="margin:4px 0 8px"><button class="g" onclick="clr()">Limpiar</button><button class="b" onclick="sv()">Guardar</button></div><h2 style="display:flex;justify-content:space-between;align-items:center">Historial<button class="g" onclick="trend()" style="padding:6px 12px;min-height:0;font-size:14px">Tendencia</button></h2>${h.length?h.slice().reverse().slice(0,30).map(x=>hi(x)).join(''):'<p class="f">Sin registros todavía.</p>'}`}
 function open_(id){calc=CALCS.find(c=>c.id===id);const d0=(S.dr||{})[id];if(calc.tbl){tbInit();TC=0;if(d0&&d0.TB){TB=d0.TB;TC=d0.TC||0;if(TC===1&&TB.every(x=>x[0]===''))TC=0}}if(calc.duo){duInit();if(d0&&d0.DU&&d0.DU.length===12){DU=d0.DU;REF=d0.REF||REF;if(d0.AU&&d0.AU.length===12)AU=d0.AU}}const q=history.state||{};history[q.c?'replaceState':'pushState']({tab:'med',c:id},'');render();if(d0&&!calc.tbl&&!calc.duo){calc.f.forEach(f=>{const e=document.getElementById('i-'+f[0]);if(!f[3]&&e&&d0[f[0]]!==undefined)e.value=d0[f[0]]});upd()}}
 function vals(){const v={};calc.f.forEach(([k])=>v[k]=parseFloat(String(document.getElementById('i-'+k).value).replace(',','.')));return v}
@@ -1067,7 +1067,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<1500)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v60';
+const APPV='v61';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1085,12 +1085,93 @@ const _hit=hisItem;hisItem=function(c,e){return tail(rd(_hit(c,e)),e)};
 const findRec=e=>{for(const id in S.hist){const a=S.hist[id]||[],i=a.indexOf(e);if(i>=0)return[a,i]}for(const k in S.arch)for(const id in S.arch[k]){const a=S.arch[k][id]||[],i=a.indexOf(e);if(i>=0)return[a,i]}return null};
 window.delRec=i=>ask('¿Borrar este registro? No se puede deshacer.','Borrar',()=>{const f=findRec(RECS[i]);if(f){f[0].splice(f[1],1);save();render();toast('Registro borrado')}});
 window.editRec=i=>{const e=RECS[i],o=sheet('<b>Referencia o nota del registro</b><label style="margin-top:10px">Referencia o lote<input id="er" value="'+esc(e.ref||'')+'" placeholder="Ej.: lote 1234"></label><div class="row"><button class="g" id="ec">Cancelar</button><button class="b" id="es">Guardar</button></div>');o.querySelector('#ec').onclick=()=>o.remove();o.querySelector('#es').onclick=()=>{const v=o.querySelector('#er').value.trim();if(v)e.ref=v;else delete e.ref;save();o.remove();render();toast('Referencia actualizada')}};
+
+/* RNG61: rangos de especificación (tablas Parte Control Atomizado 2026) */
+const RANGES={
+ 'POR-18T':{dens:[1.720,1.750],rec:[7.3,8.3],cl:[7.00,7.30],dap:[1.940,1.960],prRed:[275,315],prRec:[275,315],abs:2,rmS:45,rmB:47,gra:[[0,0.5],[7,12],[9.5,14.5],[23.5,26.5],[23,29],[16,19],[6,8],[0.5,2],[0.5,1.5]]},
+ 'POR-19':{dens:[1.720,1.750],rec:[7.3,8.3],cl:[6.90,7.20],dap:[1.940,1.960],prRed:[260,300],prRec:[260,300],abs:2,rmS:52,rmB:54,gra:[[0,0.5],[10.5,13.5],[12,14],[22.5,25.5],[23,26],[16,19],[7,9],[0.5,2],[0.5,1.5]]},
+ 'POR-22H':{dens:[1.715,1.745],rec:[6.3,7.3],cl:[6.80,7.10],dap:[1.940,1.960],prRed:[310,350],prRec:[310,350],abs:2,rmS:46,rmB:48,gra:[[0,0.5],[7,11],[9,13],[22.5,27.5],[23.5,28.5],[16.5,19.5],[6,8.5],[0.5,2],[0.5,1.5]]},
+ 'POR-24':{dens:[1.710,1.740],rec:[7.3,8.3],cl:[6.80,7.10],dap:[1.940,1.960],prRed:[270,310],prRec:[270,310],abs:2.5,rmS:56,rmB:59,gra:[[0,0.5],[7,12],[8,14],[20,26],[20.5,26.5],[13,19],[5,9],[0.5,2],[0.5,1.5]]}
+};
+const rngRef=ref=>{const m=String(ref||'').trim().match(/^(B|S|At)?\s*(POR-\d+[A-Z]?)$/);if(!m)return null;
+ return{pre:m[1]||'',base:m[2],rg:RANGES[m[2]]||null}};
+const rngSt=(v,lo,hi)=>{if(!isFinite(v))return null;
+ if(lo!=null&&v<lo)return'out';if(hi!=null&&v>hi)return'out';
+ if(lo!=null&&hi!=null){const w=(hi-lo)*0.1;if(v<lo+w||v>hi-w)return'near'}
+ else if(hi!=null&&v>hi*0.9)return'near';
+ else if(lo!=null&&v<lo*1.05)return'near';
+ return'ok'};
+const RNGC={ok:'#16a34a',near:'#d97706',out:'#dc2626'},RNGI={ok:'✓',near:'⚠',out:'✗'};
+const rngLine=(st,txt)=>st?'<div style="color:'+RNGC[st]+';font-weight:600;font-size:14px;margin-top:4px">'+RNGI[st]+' '+esc(txt)+'</div>':'';
+const rngTxt=(label,v,dec,u,lo,hi)=>label+' '+fmt(v,dec)+(u?' '+u:'')+' · rango '+(lo!=null?fmt(lo,dec):'—')+' a '+(hi!=null?fmt(hi,dec):'—')+(u?' '+u:'');
+function rngChecks(){
+ if(!calc)return[];
+ const out=[],push=(st,txt)=>{if(st)out.push([st,txt])};
+ try{
+ if(calc.id==='dar'||calc.id==='dre'){
+  const r=rngRef(RFL);if(!r||!r.rg)return RFL?[]:[['near','Elegí una referencia para ver el rango']];
+  const o=R(calc.c(vals()));
+  if(isFinite(o.s))push(rngSt(o.s,r.rg.dap[0],r.rg.dap[1]),rngTxt('Dap seco',o.s,3,'g/cc',r.rg.dap[0],r.rg.dap[1]));
+  const pr=calc.id==='dar'?r.rg.prRed:r.rg.prRec;
+  if(isFinite(o.p))push(rngSt(o.p,pr[0],pr[1]),rngTxt('Presión',o.p,0,'kg/cm²',pr[0],pr[1]));
+ }else if(calc.id==='abs'){
+  const r=rngRef(RFL);if(!r||!r.rg)return RFL?[]:[['near','Elegí una referencia para ver el rango']];
+  const vs=tvals().filter(isFinite);
+  if(vs.length){const m=vs.reduce((a,b)=>a+b)/vs.length;
+   push(rngSt(m,null,r.rg.abs),'Absorción media '+fmt(m,2)+' % · máximo '+fmt(r.rg.abs,1)+' %')}
+ }else if(calc.id==='con'){
+  const g={};TB.forEach(row=>{const v=calc.rf(pf(row[0]),pf(row[1]));if(isFinite(v)&&row[2])(g[row[2]]=g[row[2]]||[]).push(v)});
+  const ks=Object.keys(g);if(!ks.length)return[['near','Elegí la referencia de cada pieza para ver el rango']];
+  ks.forEach(k=>{const r=rngRef(k);if(!r||!r.rg)return;const m=g[k].reduce((a,b)=>a+b)/g[k].length;
+   push(rngSt(m,r.rg.cl[0],r.rg.cl[1]),k+' · C.L. media '+fmt(m,2)+' % · rango '+fmt(r.rg.cl[0],2)+' a '+fmt(r.rg.cl[1],2)+' %')});
+ }else if(calc.id==='rec'){
+  let any=false;
+  TB.forEach((row,i)=>{const r=rngRef(row[2]);if(!r||!r.rg)return;any=true;
+   const d=pf(row[0]),v=calc.rf(d,pf(row[1]));
+   if(isFinite(d))push(rngSt(d,r.rg.dens[0],r.rg.dens[1]),'Fila '+(i+1)+' '+row[2]+' · '+rngTxt('densidad',d,3,'g/cc',r.rg.dens[0],r.rg.dens[1]));
+   if(isFinite(v))push(rngSt(v,r.rg.rec[0],r.rg.rec[1]),'Fila '+(i+1)+' '+row[2]+' · '+rngTxt('rechazo',v,2,'%',r.rg.rec[0],r.rg.rec[1]))});
+  if(!any)return[['near','Elegí la referencia de cada fila para ver el rango']];
+ }else if(calc.id==='gra'){
+  const r=rngRef(RFL);if(!r||!r.rg)return RFL?[]:[['near','Elegí una referencia para ver los rangos por tamiz']];
+  const o=R(calc.c(vals())),M=vals().M||200;let allOk=true,any=false;
+  (o.rows||[]).forEach(([label,p,i])=>{if(!isFinite(p))return;any=true;
+   const g=p*M/100,rg=r.rg.gra[i],st=rngSt(g,rg[0],rg[1]);
+   const el=document.getElementById('p-t'+i);if(el)el.style.color=RNGC[st];
+   if(st!=='ok'){allOk=false;push(st,'Tamiz '+label+' · '+rngTxt('retenido',g,1,'g',rg[0],rg[1]))}});
+  if(any&&allOk)push('ok','Todos los tamices dentro de rango ('+RFL+')');
+ }
+ }catch(e){}
+ return out;
+}
+function rngPaint(){
+ if(!calc||calc.duo)return;
+ let box=document.getElementById('rng');
+ if(!box){const ex=document.getElementById('ex');if(!ex||!ex.parentNode)return;
+  box=document.createElement('div');box.id='rng';ex.parentNode.insertBefore(box,ex.nextSibling)}
+ box.innerHTML=rngChecks().map(([st,txt])=>rngLine(st,txt)).join('');
+}
+function rngPaintDuo(){
+ if(!calc||!calc.duo)return;
+ for(let b=0;b<4;b++){
+  const card=document.querySelector('.duw>.card[data-b="'+b+'"]');if(!card)continue;
+  let box=card.querySelector('.rngb');
+  if(!box){box=document.createElement('div');box.className='rngb';card.appendChild(box)}
+  const r=rngRef(REF[b]),x=stat(DU[b*3+2]);
+  if(!r||!r.rg||!x){box.innerHTML='';continue}
+  const min=r.pre==='S'?r.rg.rmS:r.rg.rmB;
+  box.innerHTML=rngLine(rngSt(x.m,min,null),'R. mec media '+fmt(x.m,1)+' kg/cm² · mínimo '+min+' kg/cm² ('+(r.pre==='S'?'silos':'botes')+')');
+ }
+}
+const _updR=upd;upd=function(){const x=_updR.apply(this,arguments);try{rngPaint()}catch(e){}return x};
+const _duUpdR=duUpd;duUpd=function(){const x=_duUpdR.apply(this,arguments);try{rngPaintDuo()}catch(e){}return x};
+/* /RNG61 */
+
 /* ---- exportar / importar / buscar ---- */
 window.allRecs=()=>{const out=[];for(const k of Object.keys(S.arch||{}).sort())for(const id in S.arch[k])(S.arch[k][id]||[]).forEach(e=>out.push({k,id,e}));for(const id in S.hist)(S.hist[id]||[]).forEach(e=>out.push({k:entryDay(e),id,e}));return out};
 const cname=id=>(CALCS.find(c=>c.id===id)||{n:id}).n,fdate=k=>{const p=k.split('-');return p[2]+'/'+p[1]+'/'+p[0]},stamp=()=>new Date().toISOString().slice(0,10);
 function dl(name,text,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)}
 window.csvExp=()=>{const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"',rows=[['Fecha','Hora','Medición','Referencia','Resultado','Unidad','Detalle','Piezas'].map(q).join(';')];
- allRecs().sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0).forEach(({k,id,e})=>{const c=CALCS.find(x=>x.id===id)||{};rows.push([k,((e.d||'').split(', ')[1])||'',cname(id),e.ref||'',isFinite(e.r)?String(e.r).replace('.',','):'',c.u||(c.duo?'MPa':''),(e.ex||[]).join(' | ').replace(/<[^>]+>/g,''),(e.pz||[]).map(v=>String(Math.round(v*100)/100).replace('.',',')).join(' ')].map(q).join(';'))});
+ allRecs().sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0).forEach(({k,id,e})=>{const c=CALCS.find(x=>x.id===id)||{};rows.push([k,((e.d||'').split(', ')[1])||'',cname(id),e.ref||'',isFinite(e.r)?String(e.r).replace('.',','):'',c.u||(c.duo?'kg/cm²':''),(e.ex||[]).join(' | ').replace(/<[^>]+>/g,''),(e.pz||[]).map(v=>String(Math.round(v*100)/100).replace('.',',')).join(' ')].map(q).join(';'))});
  if(rows.length<2){toast('Todavía no hay registros para exportar');return}dl('historial-lab-'+stamp()+'.csv','\uFEFF'+rows.join('\r\n'),'text/csv;charset=utf-8');toast('Historial exportado')};
 
 /* BK60: copia de seguridad automática (instantáneas en el teléfono + exportación externa) */
@@ -1169,7 +1250,7 @@ window.refOk=(ref,p)=>Array.isArray(ref)?ref.includes(p.ref):(ref==='*'||p.ref==
 window.trendModel=(ref,met)=>{met=met||'r';const pts=trendPts().filter(p=>refOk(ref,p)&&isFinite(p[met])).slice(-60);return{met,pts,v:pts.map(p=>p[met])}};
 function trendSVG(m){const n=m.v.length;if(n<2)return '<p class="f" style="margin:14px 0">Hacen falta al menos 2 registros con esta referencia para ver la tendencia'+(n?' (hay '+n+')':'')+'.</p>';
  const v=m.v,mn=Math.min(...v),mx=Math.max(...v),pad=(mx-mn)||Math.abs(mx)*.05||1,lo=mn-pad*.2,hi2=mx+pad*.2,W=320,H=160,L=40,Rr=10,T=12,B=22;
- const dc=calc.duo?(m.met==='a'?1:2):(m.met==='pr'?1:(calc.dec!==undefined?calc.dec:2)),u=calc.duo?({r:'MPa',f:'kgf',a:'mm'})[m.met]:(m.met==='pr'?'kg/cm²':(calc.u||''));
+ const dc=calc.duo?(m.met==='a'?1:2):(m.met==='pr'?1:(calc.dec!==undefined?calc.dec:2)),u=calc.duo?({r:'kg/cm²',f:'kgf',a:'mm'})[m.met]:(m.met==='pr'?'kg/cm²':(calc.u||''));
  const X=i=>L+(W-L-Rr)*i/(n-1),Y=y=>T+(H-T-B)*(1-(y-lo)/(hi2-lo)),avg=v.reduce((a,b)=>a+b)/n,sd=Math.sqrt(v.reduce((a,b)=>a+(b-avg)*(b-avg),0)/(n-1)),f1=x=>x.toFixed(1);
  const line=v.map((y,i)=>(i?'L':'M')+f1(X(i))+' '+f1(Y(y))).join(' '),dots=v.map((y,i)=>'<circle cx="'+f1(X(i))+'" cy="'+f1(Y(y))+'" r="'+(i===n-1?4.5:2.8)+'" fill="var(--ac)"/>').join('');
  const tx=(x,y,t,a)=>'<text x="'+x+'" y="'+y+'" font-size="10" fill="var(--mu)"'+(a?' text-anchor="end"':'')+'>'+t+'</text>';
@@ -1182,7 +1263,7 @@ window.trendMulti=(refs,all,met)=>{const pts=trendPts().filter(p=>refs.includes(
  const days=[...new Set(pts.map(p=>p.k))].sort(),nd=days.length;
  const SR=refs.map(r=>{const mine=pts.filter(p=>p.ref===r),by={};mine.forEach(p=>{(by[p.k]=by[p.k]||[]).push(p[met])});return{r,c:TCOL[all.indexOf(r)%TCOL.length],v:mine.map(p=>p[met]),dd:Object.keys(by).sort().map(k=>({x:days.indexOf(k),y:by[k].reduce((a,b)=>a+b,0)/by[k].length}))}}).filter(x=>x.v.length);
  const ys=[].concat(...SR.map(x=>x.dd.map(d=>d.y))),mn=Math.min(...ys),mx=Math.max(...ys),pad=(mx-mn)||Math.abs(mx)*.05||1,lo=mn-pad*.2,hi2=mx+pad*.2,W=320,H=170,L=40,Rr=10,T=12,B=22,f1=x=>x.toFixed(1);
- const dc=calc.duo?(met==='a'?1:2):(met==='pr'?1:(calc.dec!==undefined?calc.dec:2)),u=calc.duo?({r:'MPa',f:'kgf',a:'mm'})[met]:(met==='pr'?'kg/cm²':(calc.u||''));
+ const dc=calc.duo?(met==='a'?1:2):(met==='pr'?1:(calc.dec!==undefined?calc.dec:2)),u=calc.duo?({r:'kg/cm²',f:'kgf',a:'mm'})[met]:(met==='pr'?'kg/cm²':(calc.u||''));
  const X=i=>L+(W-L-Rr)*(nd>1?i/(nd-1):.5),Y=y=>T+(H-T-B)*(1-(y-lo)/(hi2-lo));
  const tx=(x,y,t,a)=>'<text x="'+x+'" y="'+y+'" font-size="10" fill="var(--mu)"'+(a?' text-anchor="end"':'')+'>'+t+'</text>';
  const ln=SR.map(x=>(x.dd.length>1?'<path d="'+x.dd.map((d,i)=>(i?'L':'M')+f1(X(d.x))+' '+f1(Y(d.y))).join(' ')+'" fill="none" stroke="'+x.c+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>':'')+x.dd.map(d=>'<circle cx="'+f1(X(d.x))+'" cy="'+f1(Y(d.y))+'" r="3.2" fill="'+x.c+'"/>').join('')).join('');
@@ -1211,7 +1292,7 @@ window.cmpHTML=cmpHTML;
 window.trend=()=>{const all=trendPts();if(!all.length){toast('Todavía no hay registros guardados');return}
  const cnt={};all.forEach(p=>{cnt[p.ref]=(cnt[p.ref]||0)+1});const refs=Object.keys(cnt).sort((a,b)=>((a==='')-(b===''))||a.localeCompare(b));
  let sel=new Set((typeof RFL==='string'&&RFL&&cnt[RFL])?[RFL]:refs),met=isDap(calc.id)?'c':'r';
- const o=sheet('<b>'+esc(calc.n)+'</b><div class="f" style="margin-top:8px">Referencias · tocá para elegir una o varias</div><div id="trr" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px"></div>'+(calc.duo?'<label>Medida<select class="rs" id="trm"><option value="r">R. mec (MPa)</option><option value="f">Fuerza (kgf)</option><option value="a">Altura (mm)</option></select></label>':isDap(calc.id)?'<label>Medida<select class="rs" id="trm"><option value="c" selected>Comparar antes y después</option><option value="r">Densidad aparente</option><option value="s">Aparente en seco</option><option value="pr">Presión de prensado</option></select></label>':'')+'<div id="trc"></div><div class="row" style="margin-top:12px"><span class="f">Incluye todo el historial guardado</span><button class="b" onclick="this.closest(\'.sheet\').remove()">Cerrar</button></div>');
+ const o=sheet('<b>'+esc(calc.n)+'</b><div class="f" style="margin-top:8px">Referencias · tocá para elegir una o varias</div><div id="trr" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px"></div>'+(calc.duo?'<label>Medida<select class="rs" id="trm"><option value="r">R. mec (kg/cm²)</option><option value="f">Fuerza (kgf)</option><option value="a">Altura (mm)</option></select></label>':isDap(calc.id)?'<label>Medida<select class="rs" id="trm"><option value="c" selected>Comparar antes y después</option><option value="r">Densidad aparente</option><option value="s">Aparente en seco</option><option value="pr">Presión de prensado</option></select></label>':'')+'<div id="trc"></div><div class="row" style="margin-top:12px"><span class="f">Incluye todo el historial guardado</span><button class="b" onclick="this.closest(\'.sheet\').remove()">Cerrar</button></div>');
  const paint=()=>{o.querySelector('#trr').innerHTML=['all','none'].map(a=>'<button data-a="'+a+'" style="min-height:0;padding:6px 12px;border-radius:999px;font-size:13px;border:1px dashed var(--bd);background:transparent;color:var(--mu)">'+(a==='all'?'Todas':'Ninguna')+'</button>').join('')+refs.map((r,i)=>{const on=sel.has(r),c=TCOL[i%TCOL.length];return '<button data-i="'+i+'" style="min-height:0;padding:6px 12px;border-radius:999px;font-size:13px;border:1px solid '+(on?c:'var(--bd)')+';background:'+(on?c:'var(--sf)')+';color:'+(on?'#fff':'var(--tx)')+'">'+esc(r||'Sin referencia')+' ('+cnt[r]+')</button>'}).join('')};
  const draw=()=>{const rs=refs.filter(r=>sel.has(r)),c=o.querySelector('#trc');if(!rs.length){c.innerHTML='<p class="f" style="margin:14px 0">Elegí al menos una referencia.</p>';return}c.innerHTML=met==='c'?cmpHTML(rs):rs.length===1?trendSVG(trendModel(rs,met)):trendMulti(rs,refs,met)};
  paint();o.querySelector('#trr').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='all')sel=new Set(refs);else if(b.dataset.a==='none')sel=new Set();else{const r=refs[+b.dataset.i];sel.has(r)?sel.delete(r):sel.add(r)}paint();draw()};const tm=o.querySelector('#trm');if(tm)tm.onchange=e=>{met=e.target.value;draw()};draw()};
@@ -1254,7 +1335,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=60,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=61,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
