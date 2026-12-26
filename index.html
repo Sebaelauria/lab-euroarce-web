@@ -1067,7 +1067,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<1500)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v55';
+const APPV='v58';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1184,7 +1184,7 @@ window.__appBack=()=>{const sh=document.querySelectorAll('.sheet');if(sh.length)
 /* Si la app arrancó bien, la actualización descargada queda confirmada */
 setTimeout(()=>{try{localStorage.removeItem('ota_boot')}catch(e){}},6000);
 if(!NATIVEX)return;
-window.wgCard=()=>NATIVE?`<section class="card csec"><div class="csh"><i>${IS('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>')}</i><div><b>Widget del calendario</b><small id="wgs">${esc(WG.msg)}</small></div></div><button class="g" style="width:100%;margin-top:8px" onclick="wgNow()">Sincronizar el widget ahora</button></section>`:'';
+window.wgCard=()=>'';
 /* Widget de la pantalla de inicio: se le pasan los turnos al teléfono (reintenta siempre y muestra el estado) */
 (()=>{let WB=null;try{WB=window.Capacitor.registerPlugin('WidgetBridge')}catch(e){}
  const WG=window.WG={msg:'Todavía sin sincronizar.',last:'',busy:false};
@@ -1195,15 +1195,8 @@ window.wgCard=()=>NATIVE?`<section class="card csec"><div class="csh"><i>${IS('<
  const ok=(j,r)=>'✓ '+Object.keys(JSON.parse(j)).length+' día(s) enviados al widget'+(r&&r.widgets!=null?' · '+r.widgets+' widget(s) en pantalla':'')+'.';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
- window.wgNow=async()=>{WG.last='';setMsg('Sincronizando…');const C=window.Capacitor||{};let j='{}',r=null,err='',av='?';try{j=JSON.stringify(map())}catch(e){}
-  try{av=String(C.isPluginAvailable?C.isPluginAvailable('WidgetBridge'):'?')}catch(e){}
-  WG.busy=true;try{r=await send(j)}catch(e){err=String((e&&e.message)||e)}WG.busy=false;
-  if(!err)WG.last=j;setMsg(err?'No se pudo enviar al widget: '+err:ok(j,r));
-  const sh=Object.keys(S.sh||{}).length,dd=Object.keys(S.days||{}).filter(k=>S.days[k]&&S.days[k].s).length,tot=Object.keys(JSON.parse(j)).length;
-  const L=['App nativa: '+(NATIVE?'sí':'no'),'Plugin del widget disponible: '+av,'Turnos importados: '+sh+' · editados a mano: '+dd+' · total a enviar: '+tot,'Widgets en pantalla: '+(r&&r.widgets!=null?r.widgets:'sin dato'),'Resultado: '+(err?'ERROR · '+err:'enviado correctamente')];
-  sheet('<b>Estado del widget</b><p class="f" style="margin:10px 0;line-height:1.6">'+L.map(esc).join('<br>')+'</p><button class="b" style="width:100%" onclick="this.closest(\'.sheet\').remove()">Cerrar</button>')};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=57,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=58,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
