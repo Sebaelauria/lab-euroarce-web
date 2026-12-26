@@ -1067,7 +1067,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<1500)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v59';
+const APPV='v60';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1092,15 +1092,73 @@ function dl(name,text,mime){const a=document.createElement('a');a.href=URL.creat
 window.csvExp=()=>{const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"',rows=[['Fecha','Hora','Medición','Referencia','Resultado','Unidad','Detalle','Piezas'].map(q).join(';')];
  allRecs().sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0).forEach(({k,id,e})=>{const c=CALCS.find(x=>x.id===id)||{};rows.push([k,((e.d||'').split(', ')[1])||'',cname(id),e.ref||'',isFinite(e.r)?String(e.r).replace('.',','):'',c.u||(c.duo?'MPa':''),(e.ex||[]).join(' | ').replace(/<[^>]+>/g,''),(e.pz||[]).map(v=>String(Math.round(v*100)/100).replace('.',',')).join(' ')].map(q).join(';'))});
  if(rows.length<2){toast('Todavía no hay registros para exportar');return}dl('historial-lab-'+stamp()+'.csv','\uFEFF'+rows.join('\r\n'),'text/csv;charset=utf-8');toast('Historial exportado')};
-window.bkExp=()=>{dl('copia-lab-'+stamp()+'.json',JSON.stringify({app:'lab-euroarce',ver:APPV,fecha:new Date().toISOString(),datos:S}),'application/json');toast('Copia exportada')};
+
+/* BK60: copia de seguridad automática (instantáneas en el teléfono + exportación externa) */
+const BKKEY='app_bks';
+const bkCfg=()=>{S.bk=S.bk||{};if(S.bk.auto===undefined)S.bk.auto=true;return S.bk};
+const bkList=()=>{try{const a=JSON.parse(localStorage.getItem(BKKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const bkStore=a=>{let l=a.slice(0,7);while(l.length){try{localStorage.setItem(BKKEY,JSON.stringify(l));return true}catch(e){l=l.slice(0,l.length-1)}}try{localStorage.removeItem(BKKEY)}catch(e){}return false};
+const bkData=()=>{const d=JSON.parse(JSON.stringify(S));delete d.bk;return d};
+const bkHash=d=>{const t=JSON.stringify(d);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return t.length+':'+h};
+const bkCount=d=>{let n=0;const add=o=>{if(o&&typeof o==='object')for(const k in o)if(Array.isArray(o[k]))n+=o[k].length};add(d&&d.hist);if(d&&d.arch)for(const k in d.arch)add(d.arch[k]);return n};
+const bkHas=()=>bkCount(S)>0||Object.keys(S.days||{}).length>0;
+window.bkSnap=(why,force)=>{const d=bkData(),h=bkHash(d),l=bkList();
+ if(!force&&l.length&&l[0].h===h)return false;
+ const snap={t:Date.now(),why:why||'automática',h,datos:d};
+ if(!bkStore([snap].concat(l)))return false;
+ bkCfg().lastAuto=snap.t;try{save()}catch(e){}return true};
+const bkAutoCheck=()=>{if(!bkCfg().auto||!bkHas())return;const l=bkList(),now=Date.now();
+ if(!l.length){bkSnap('automática');return}
+ if(l[0].h===bkHash(bkData()))return;
+ const sameDay=new Date(l[0].t).toDateString()===new Date(now).toDateString();
+ if(!sameDay||now-l[0].t>2*3600000)bkSnap('automática')};
+window.bkSnapNow=()=>{if(bkSnap('manual',true)){toast('Copia automática guardada');render()}else toast('No pude guardar la copia (sin espacio)')};
+window.bkToggle=v=>{bkCfg().auto=!!v;save();toast(v?'Copia automática activada':'Copia automática desactivada');render()};
+const bkValid=d=>d&&typeof d==='object'&&!Array.isArray(d)&&['hist','arch','days'].some(k=>d[k]&&typeof d[k]==='object')&&['hist','arch','days','ev'].every(k=>!d[k]||(typeof d[k]==='object'&&!Array.isArray(d[k])));
+const bkApply=d=>{Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(JSON.stringify(d)));
+ S.days=S.days||{};S.ev=S.ev||{};S.hist=S.hist||{};S.arch=S.arch||{};
+ S.al=S.al||{on:true,min:30,fe:{M:'',T:'',N:'',P:''}};S.noal=S.noal||{};S.fired=S.fired||{};bkCfg();
+ save();try{applySkin()}catch(e){}HSEL=null;render()};
+window.bkRestore=i=>{const snap=bkList()[i];if(!snap||!bkValid(snap.datos)){toast('Esa copia no es válida');return}
+ const f=new Date(snap.t).toLocaleString('es',{dateStyle:'short',timeStyle:'short'});
+ ask('Esto reemplaza los datos actuales por la copia del '+f+' ('+bkCount(snap.datos)+' registros). Antes guardo una copia de lo actual, por si querés volver. ¿Continuar?','Restaurar',
+ ()=>{bkSnap('antes de restaurar',true);bkApply(snap.datos);toast('Copia restaurada')})};
+const bkWhen=t=>t?new Date(t).toLocaleString('es',{dateStyle:'short',timeStyle:'short'}):'nunca';
+setTimeout(()=>{bkAutoCheck();
+ const c=bkCfg(),stale=!c.lastExp||Date.now()-c.lastExp>7*86400000;
+ if(bkHas()&&stale&&c.lastRemind!==stamp()){c.lastRemind=stamp();save();
+  setTimeout(()=>toast('Hace más de una semana que no exportás una copia fuera del teléfono'),2500)}},1500);
+setInterval(bkAutoCheck,30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&bkCfg().auto&&bkHas()){
+ const l=bkList();if(!l.length||(l[0].h!==bkHash(bkData())&&Date.now()-l[0].t>600000))bkSnap('automática')}});
+/* /BK60 */
+
+window.bkExp=async()=>{const name='copia-lab-'+stamp()+'.json',
+ text=JSON.stringify({app:'lab-euroarce',ver:APPV,fecha:new Date().toISOString(),datos:S});
+ const done=()=>{bkCfg().lastExp=Date.now();save();toast('Copia exportada');render()};
+ try{const file=new File([text],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'Copia de Lab Euroarce'});done();return}}catch(e){
+   if(e&&e.name==='AbortError')return}
+ dl(name,text,'application/json');done()};
+
 window.bkImp=el=>{const f=el.files[0];el.value='';if(!f)return;const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(e){toast('El archivo no es una copia válida');return}
- const d=o&&o.datos;if(!d||typeof d!=='object'||(!d.hist&&!d.arch&&!d.days)){toast('El archivo no es una copia de esta app');return}
- ask('Esto reemplaza todos los datos de este móvil por los de la copia. ¿Continuar?','Reemplazar',()=>{Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,d);S.days=S.days||{};S.ev=S.ev||{};S.hist=S.hist||{};S.arch=S.arch||{};S.al=S.al||{on:true,min:30,fe:{M:'',T:'',N:'',P:''}};S.noal=S.noal||{};S.fired=S.fired||{};save();try{applySkin()}catch(e){}HSEL=null;render();toast('Copia importada')})};r.readAsText(f)};
+ const d=o&&o.datos;if(!bkValid(d)){toast('El archivo no es una copia de esta app');return}
+ const fd=o.fecha?new Date(o.fecha).toLocaleString('es',{dateStyle:'short',timeStyle:'short'}):'fecha desconocida';
+ ask('Copia del '+fd+' con '+bkCount(d)+' registros. Esto reemplaza todos los datos de este móvil; antes guardo una copia automática de lo actual, por si querés volver. ¿Continuar?','Reemplazar',()=>{bkSnap('antes de importar',true);bkApply(d);toast('Copia importada')})};r.readAsText(f)};
 window.HQ='';
 window.hq=()=>{const q=nzs(HQ).trim(),res=document.getElementById('hres'),ls=document.getElementById('hlist');if(!res||!ls)return;ls.style.display=q?'none':'';if(!q){res.innerHTML='';return}
  const ws=q.split(/\s+/),m=allRecs().filter(({k,id,e})=>{const c=CALCS.find(x=>x.id===id)||{};return ws.every(w=>nzs([cname(id),e.ref||'',e.d||'',fdate(k),(e.ex||[]).join(' ').replace(/<[^>]+>/g,''),isFinite(e.r)?fmt(e.r,c.dec):''].join(' ')).includes(w))}).sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:0).slice(0,60);
  res.innerHTML=m.length?m.map(({k,id,e})=>{const c=CALCS.find(x=>x.id===id)||{};return '<button class="card" style="width:100%;text-align:left;display:block;color:var(--tx)" onclick="HQ=\'\';HSEL=\''+k+'\';render()"><b>'+esc(cname(id))+'</b>'+(isFinite(e.r)?' · '+fmt(e.r,c.dec)+' '+esc(c.u||''):'')+(e.ref?'<div class="rf">'+esc(e.ref)+'</div>':'')+'<div class="f" style="margin-top:4px">'+fmtDay(k)+'</div></button>'}).join(''):'<p class="f">Sin resultados.</p>'};
-const dataCard=()=>'<div class="card" style="margin-top:14px"><b>Datos y copia de seguridad</b><p class="f" style="margin:6px 0 10px">Todo se guarda solo en este móvil. Exportá una copia de vez en cuando para no perder el historial.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="g" onclick="bkExp()">Exportar copia</button><label class="lbtn">Importar copia<input type="file" accept=".json,application/json" onchange="bkImp(this)"></label><button class="g" onclick="csvExp()">Historial (CSV)</button><button class="g" onclick="vhelp()">Ayuda de voz</button></div>'+(window.otaUI?window.otaUI():'')+'<p class="f" style="margin:10px 0 0">Versión '+APPV+(window.__ota?' (actualizada desde GitHub)':'')+'</p></div>';
+const dataCard=()=>{const c=bkCfg(),l=bkList(),stale=!c.lastExp||Date.now()-c.lastExp>7*86400000;
+ const snaps=l.length?'<div style="margin-top:10px"><b style="font-size:14px">Copias automáticas en este teléfono</b>'+l.map((x,i)=>'<div class="row" style="margin-top:6px"><span class="f">'+bkWhen(x.t)+' · '+esc(x.why||'automática')+' · '+bkCount(x.datos)+' reg.</span><button class="g" onclick="bkRestore('+i+')">Restaurar</button></div>').join('')+'</div>':'';
+ return '<div class="card" style="margin-top:14px"><b>Datos y copia de seguridad</b>'
+ +'<p class="f" style="margin:6px 0 10px">La app guarda copias automáticas en este teléfono (hasta 7) para recuperar datos si algo se borra o se importa mal. Para protegerte si perdés el teléfono, exportá una copia fuera de vez en cuando.</p>'
+ +'<label class="f" style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px">Copia automática<input type="checkbox" '+(c.auto?'checked':'')+' onchange="bkToggle(this.checked)" style="width:auto;margin:0;transform:scale(1.4)"></label>'
+ +'<p class="f" style="margin:0 0 4px">Última copia automática: <b>'+bkWhen(c.lastAuto||(l[0]&&l[0].t))+'</b></p>'
+ +'<p class="f" style="margin:0 0 10px;'+(stale&&bkHas()?'color:#dc2626;font-weight:600':'')+'">Última copia exportada fuera del teléfono: <b>'+bkWhen(c.lastExp)+'</b>'+(stale&&bkHas()?' — conviene exportar una ahora':'')+'</p>'
+ +'<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="b" onclick="bkExp()">Exportar copia</button><button class="g" onclick="bkSnapNow()">Crear copia ahora</button><label class="lbtn">Importar copia<input type="file" accept=".json,application/json" onchange="bkImp(this)"></label><button class="g" onclick="csvExp()">Historial (CSV)</button><button class="g" onclick="vhelp()">Ayuda de voz</button></div>'
+ +snaps+(window.otaUI?window.otaUI():'')+'<p class="f" style="margin:10px 0 0">Versión '+APPV+(window.__ota?' (actualizada desde GitHub)':'')+'</p></div>'};
 const _his=hisHTML;hisHTML=function(){const h=_his();if(HSEL)return h;const i=h.indexOf('<!--HSB-->'),sb='<div class="hsb"><span class="hsi">'+IS('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>')+'</span><input id="hq" type="search" aria-label="Buscar en el historial" placeholder="Buscar referencia o resultado" value="'+esc(HQ)+'" oninput="HQ=this.value;hq()"><button class="hjb" aria-label="Ir a un día" onclick="const i=document.getElementById(\'hd\');try{i.showPicker()}catch(e){i.focus();i.click()}">'+IS('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')+'</button><input id="hd" type="date" tabindex="-1" aria-hidden="true" max="'+todayK()+'" onchange="hisJump(this.value)" style="position:absolute;right:0;bottom:0;opacity:0;width:1px;height:1px;pointer-events:none;margin:0;padding:0;border:0"></div><div id="hres"></div>';
  return (i<0?sb+'<div id="hlist">'+h+'</div>':h.slice(0,i)+sb+'<div id="hlist">'+h.slice(i)+'</div>')+dataCard()};
 /* ---- tendencia ---- */
@@ -1196,7 +1254,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=59,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=60,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
