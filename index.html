@@ -1067,7 +1067,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<1500)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v54';
+const APPV='v55';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1184,7 +1184,12 @@ window.__appBack=()=>{const sh=document.querySelectorAll('.sheet');if(sh.length)
 /* Si la app arrancó bien, la actualización descargada queda confirmada */
 setTimeout(()=>{try{localStorage.removeItem('ota_boot')}catch(e){}},6000);
 if(!NATIVEX)return;
-const CURV=54,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+/* Widget de la pantalla de inicio: se le pasan los turnos al teléfono */
+(()=>{let WB=null;try{WB=window.Capacitor.registerPlugin('WidgetBridge')}catch(e){}if(!WB)return;let last='',busy=false,fails=0,tm=null;
+ const map=()=>{const m={},sh=S.sh||{};for(const k in sh)m[k]=sh[k];for(const k in S.days){const c=S.days[k]&&S.days[k].s;if(c)m[k]=c}return m};
+ const push=async()=>{if(busy)return;try{const j=JSON.stringify(map());if(j===last)return;busy=true;await WB.update({json:j});last=j;fails=0}catch(e){if(++fails>=3)clearInterval(tm)}finally{busy=false}};
+ setTimeout(push,2500);tm=setInterval(push,4000);document.addEventListener('visibilitychange',()=>{if(document.hidden)push()})})();
+const CURV=55,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
