@@ -647,7 +647,7 @@ function calHTML(){
  <div class="hst"><span><b>${wk}</b>días de turno</span><span><b>${lb}</b>libres</span><span><b class="cst">${tdSc?SH[tdSc][0]:'—'}</b>hoy</span></div>
  <section class="cbox"><div class="cnav"><button onclick="mv(-1)" aria-label="Mes anterior">${chev(-1)}</button><div><small>${y}</small><b>${new Date(y,mo,1).toLocaleDateString('es',{month:'long'})}</b></div><button onclick="mv(1)" aria-label="Mes siguiente">${chev(1)}</button></div><div class="grid">${g}</div>
  <div class="leg">${Object.values(SH).map(v=>`<span style="--sc:${v[1]}"><i class="dot"></i>${v[0]}</span>`).join('')}</div></section>
- ${taskCard()}${alCard()}${myAlCard()}<section class="card csec"><div class="csh"><i>${IS('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')}</i><div><b>Sincronizar con Shifter</b><small>Importá tus turnos desde un archivo .ics</small></div></div><p class="f" style="margin:10px 0 12px">En Shifter exportá tu calendario como archivo .ics y cargalo acá. Los turnos aparecen como eventos en cada día.</p><div class="row"><label class="cimp">${IS('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')}Importar .ics<input type="file" id="ics" accept=".ics,text/calendar" onchange="imp(this)"></label><button class="g" onclick="S.ev={};S.sh={};S.hr={};MSG='';save();render()">Borrar importados</button></div>${MSG?`<p class="hmsg">${MSG}</p>`:''}</section>`}
+ ${taskCard()}${alCard()}${myAlCard()}${typeof wgCard==='function'?wgCard():''}<section class="card csec"><div class="csh"><i>${IS('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')}</i><div><b>Sincronizar con Shifter</b><small>Importá tus turnos desde un archivo .ics</small></div></div><p class="f" style="margin:10px 0 12px">En Shifter exportá tu calendario como archivo .ics y cargalo acá. Los turnos aparecen como eventos en cada día.</p><div class="row"><label class="cimp">${IS('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')}Importar .ics<input type="file" id="ics" accept=".ics,text/calendar" onchange="imp(this)"></label><button class="g" onclick="S.ev={};S.sh={};S.hr={};MSG='';save();render()">Borrar importados</button></div>${MSG?`<p class="hmsg">${MSG}</p>`:''}</section>`}
 function mv(i){cur=new Date(cur.getFullYear(),cur.getMonth()+i,1);render()}
 function shiftOf(s,h){const t=s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  if(/partid|split/.test(t))return'P';
@@ -1184,12 +1184,26 @@ window.__appBack=()=>{const sh=document.querySelectorAll('.sheet');if(sh.length)
 /* Si la app arrancó bien, la actualización descargada queda confirmada */
 setTimeout(()=>{try{localStorage.removeItem('ota_boot')}catch(e){}},6000);
 if(!NATIVEX)return;
-/* Widget de la pantalla de inicio: se le pasan los turnos al teléfono */
-(()=>{let WB=null;try{WB=window.Capacitor.registerPlugin('WidgetBridge')}catch(e){}if(!WB)return;let last='',busy=false,fails=0,tm=null;
+window.wgCard=()=>NATIVE?`<section class="card csec"><div class="csh"><i>${IS('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>')}</i><div><b>Widget del calendario</b><small id="wgs">${esc(WG.msg)}</small></div></div><button class="g" style="width:100%;margin-top:8px" onclick="wgNow()">Sincronizar el widget ahora</button></section>`:'';
+/* Widget de la pantalla de inicio: se le pasan los turnos al teléfono (reintenta siempre y muestra el estado) */
+(()=>{let WB=null;try{WB=window.Capacitor.registerPlugin('WidgetBridge')}catch(e){}
+ const WG=window.WG={msg:'Todavía sin sincronizar.',last:'',busy:false};
  const map=()=>{const m={},sh=S.sh||{};for(const k in sh)m[k]=sh[k];for(const k in S.days){const c=S.days[k]&&S.days[k].s;if(c)m[k]=c}return m};
- const push=async()=>{if(busy)return;try{const j=JSON.stringify(map());if(j===last)return;busy=true;await WB.update({json:j});last=j;fails=0}catch(e){if(++fails>=3)clearInterval(tm)}finally{busy=false}};
- setTimeout(push,2500);tm=setInterval(push,4000);document.addEventListener('visibilitychange',()=>{if(document.hidden)push()})})();
-const CURV=55,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+ const setMsg=m=>{WG.msg=m;const e=document.getElementById('wgs');if(e)e.textContent=m};
+ const send=async j=>{const C=window.Capacitor||{};if(WB){try{return await WB.update({json:j})}catch(e){if(!C.nativePromise)throw e}}
+  if(C.nativePromise)return await C.nativePromise('WidgetBridge','update',{json:j});throw new Error('El plugin del widget no está disponible')};
+ const ok=(j,r)=>'✓ '+Object.keys(JSON.parse(j)).length+' día(s) enviados al widget'+(r&&r.widgets!=null?' · '+r.widgets+' widget(s) en pantalla':'')+'.';
+ const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
+  try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
+ window.wgNow=async()=>{WG.last='';setMsg('Sincronizando…');const C=window.Capacitor||{};let j='{}',r=null,err='',av='?';try{j=JSON.stringify(map())}catch(e){}
+  try{av=String(C.isPluginAvailable?C.isPluginAvailable('WidgetBridge'):'?')}catch(e){}
+  WG.busy=true;try{r=await send(j)}catch(e){err=String((e&&e.message)||e)}WG.busy=false;
+  if(!err)WG.last=j;setMsg(err?'No se pudo enviar al widget: '+err:ok(j,r));
+  const sh=Object.keys(S.sh||{}).length,dd=Object.keys(S.days||{}).filter(k=>S.days[k]&&S.days[k].s).length,tot=Object.keys(JSON.parse(j)).length;
+  const L=['App nativa: '+(NATIVE?'sí':'no'),'Plugin del widget disponible: '+av,'Turnos importados: '+sh+' · editados a mano: '+dd+' · total a enviar: '+tot,'Widgets en pantalla: '+(r&&r.widgets!=null?r.widgets:'sin dato'),'Resultado: '+(err?'ERROR · '+err:'enviado correctamente')];
+  sheet('<b>Estado del widget</b><p class="f" style="margin:10px 0;line-height:1.6">'+L.map(esc).join('<br>')+'</p><button class="b" style="width:100%" onclick="this.closest(\'.sheet\').remove()">Cerrar</button>')};
+ setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
+const CURV=57,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
