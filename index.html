@@ -2,7 +2,7 @@
 <html lang="es"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lab Euroarce</title><script>try{var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())document.documentElement.classList.add('native')}catch(e){}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2f4bff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lab Euroarce"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Lab Euroarce</title><script>try{var C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())document.documentElement.classList.add('native')}catch(e){}</script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2f4bff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lab Euroarce"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#fff;--sf:#fff;--tx:#0f1f17;--mu:#6b7d73;--bd:#e1ece5;--ac:#16a34a;--M:#f59e0b;--T:#0ea5e9;--N:#6366f1;--L:#10b981;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
@@ -234,7 +234,7 @@ details.al summary::after{content:' ▾'}details.al[open] summary::after{content
  color-scheme:light;
 }
 html,body{min-height:100%;background:var(--bg)}
-body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.01em;background:linear-gradient(180deg,#edf4f8 0,#f6f8fb 300px,#f4f7fb 100%);color:var(--tx)}
+body{font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.01em;background:linear-gradient(180deg,#edf4f8 0,#f6f8fb 300px,#f4f7fb 100%);color:var(--tx)}
 main#m{width:100%;max-width:980px;margin:0 auto;padding:clamp(18px,3vw,30px) clamp(16px,3vw,28px) 34px;overscroll-behavior:contain}
 h1{font-size:clamp(22px,4vw,30px);font-weight:780;letter-spacing:-.8px;color:#142d3d;margin:0 0 14px}
 h2{font-size:14px;letter-spacing:.02em;text-transform:uppercase;color:#718397;font-weight:750;margin:24px 2px 10px}
@@ -325,7 +325,7 @@ main#m.home-screen{display:flex;flex-direction:column;overflow:hidden;padding:cl
 }
 
 /* ===== Rediseño 2026: Cobalto & Horno ===== */
-:root{--fh:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;--fb:'Inter',ui-sans-serif,system-ui,-apple-system,sans-serif}
+:root{--fh:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--fb:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 :root:not([data-skin=noche]):not([data-skin=pop]){--bg:#eef1f8;--sf:#ffffff;--tx:#0e1430;--mu:#646e8e;--bd:#e0e5f1;--ac:#2f4bff;--ac2:#ff7a1a;--ink:#0e1430;--act:#ffffff;color-scheme:light}
 [data-skin=noche]{--bg:#080b19;--sf:#121831;--tx:#eef1ff;--mu:#8e97ba;--bd:#232b4e;--ac:#6f86ff;--ac2:#ffa24d;--ink:#1a2152;--act:#080b19;color-scheme:dark}
 *{font-family:var(--fb)!important}
@@ -973,7 +973,7 @@ function ff(ws,nums){ws=ws.filter(w=>!UNITS.test(w));if(!ws.length)return[];
  if(c.length>1&&nums.length>1){const c2=c.filter(f=>f[2].includes(nums[0]));if(c2.length===1){c=c2;nums.shift()}}
  if(c.length>1){const ex=c.filter(f=>f[2].every(l=>ws.some(w=>sim(w,l)>=.8)));if(ex.length===1)c=ex}
  return c.map(f=>[f[0],f[1]])}
-function put(k,val){const el=$('i-'+k),old=el.value,id=calc.id;UN.push(()=>{const e=$('i-'+k);if(calc&&calc.id===id&&e){e.value=old;upd()}});el.value=val===''?'':fmtN(val);upd();lf=k}
+function put(k,val){const el=$('i-'+k),old=el.value,id=calc.id;UN.push(()=>{const e=$('i-'+k);if(calc&&calc.id===id&&e){e.value=old;upd()}});el.value=val===''?'':fmtN(val);upd();lf=k;if(val!==''&&window.valCheck){const w=valCheck(id,k,+val);if(w)setTimeout(()=>toast(w),60)}}
 const ORD={primer:0,primero:0,segundo:1,tercero:2,cuarto:3,quinto:4,sexto:5,septimo:6,octavo:7,noveno:8,decimo:9};
 const done=()=>calc.f.every(x=>$('i-'+x[0]).value!=='');
 const nxt=()=>calc.f.find(x=>!$('i-'+x[0]).value);
@@ -1067,7 +1067,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<1500)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v62';
+const APPV='v63';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1309,6 +1309,72 @@ window.vhelp=()=>{const t=tab==='med'&&calc?(calc.duo?'rm':calc.tbl?'tb':'st'):t
  const sp={st:['Decí solo el número: «28,8». Te pide el siguiente dato.','«primer dato 28,8» · «cambialo a 5» · «poné diez más» · «borrá ese valor»'],tb:['Decí un número por vez: «100,5». Va completando hacia abajo.','«pieza 3 final 98,2» para ir a una fila · «final» o «inicial» para cambiar de columna'],rm:['Un número por vez: altura, fuerza y R mec van en orden.','«cuadro 2» · «altura 9,46» · «fuerza 142,37» · «R mec 45»','«referencia» y el nombre, para anotar el producto del cuadro'],cal:['«¿qué tareas tengo hoy?» · «tareas del jueves»'],gen:[]}[t]||[];
  sheet('<b>¿Qué puedo decir?</b><p class="f" style="margin:4px 0 0">Tocá el micrófono para empezar y hablá después del pitido.</p>'+(sp.length?'<b style="font-size:14px;display:block;margin-top:10px">En esta pantalla</b>'+L(sp):'')+'<b style="font-size:14px;display:block;margin-top:10px">En cualquier pantalla</b>'+L(G)+'<div class="row" style="margin-top:12px"><span></span><button class="b" onclick="this.closest(\'.sheet\').remove()">Entendido</button></div>'+(window.__VL&&window.__VL.length?'<details style="margin-top:10px"><summary class="f">Registro de voz (para diagnóstico)</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:170px;overflow:auto;margin:6px 0 0">'+esc(window.__VL.slice(-40).join('\n'))+'</pre></details>':''))};
 {const vp=document.getElementById('vp');if(vp){const b=document.createElement('button');b.id='vh';b.textContent='?';b.setAttribute('aria-label','Qué puedo decir');b.onclick=vhelp;vp.appendChild(b)}}
+/* ERR63: menos errores al cargar (validación, deshacer, borrador) */
+const VALRULES={
+ dar:{m:[1,2000,'masa'],d:[5,500,'diámetro'],h1:[1,100,'altura'],h2:[1,100,'altura'],h3:[1,100,'altura'],h4:[1,100,'altura'],H:[0,30,'humedad'],P:[0,1000,'presión']},
+ dre:{m:[1,5000,'masa'],l:[5,1000,'lado corto'],a:[5,1000,'lado largo'],h1:[1,100,'altura'],h2:[1,100,'altura'],h3:[1,100,'altura'],h4:[1,100,'altura'],H:[0,30,'humedad'],P:[0,1000,'presión']},
+ ata:{fl:[1,600,'fluidez'],b:[250,1800,'peso total']},
+ cal:{m:[0.01,200,'peso del material'],v:[0,1000,'volumen']},
+ hum:{hi:[0,30,'humedad inicial'],hf:[0,30,'humedad final'],p:[1,100000,'peso inicial']}
+};
+const valCheck=(id,k,v)=>{const r=(VALRULES[id]||{})[k];if(!r||!isFinite(v))return null;
+ return(v<r[0]||v>r[1])?'Ojo: '+r[2]+' '+fmt(v,2)+' parece fuera de lo habitual ('+r[0]+' a '+r[1]+')':null};
+window.valCheck=valCheck;
+function valWarnings(){
+ const w=[],id=calc.id;
+ if(calc.tbl){
+  TB.forEach((r,i)=>{const a=pf(r[0]),b=pf(r[1]);if(!isFinite(a)&&!isFinite(b))return;
+   if(id==='abs'){if(isFinite(a)&&(a<=0||a>5000))w.push('Pieza '+(i+1)+': Pi '+fmt(a,1)+' g parece imposible');if(isFinite(a)&&isFinite(b)&&b<a)w.push('Pieza '+(i+1)+': Pf es menor que Pi (absorción negativa)');if(isFinite(a)&&isFinite(b)&&a>0&&(b-a)/a>0.2)w.push('Pieza '+(i+1)+': absorción mayor al 20 %')}
+   if(id==='con'){if(isFinite(a)&&(a<10||a>1000))w.push('Pieza '+(i+1)+': diámetro inicial '+fmt(a,1)+' mm parece imposible');if(isFinite(a)&&isFinite(b)&&b>a)w.push('Pieza '+(i+1)+': el diámetro final es mayor que el inicial');if(isFinite(a)&&isFinite(b)&&a>0&&(a-b)/a>0.3)w.push('Pieza '+(i+1)+': contracción mayor al 30 %')}
+   if(id==='rec'){if(isFinite(a)&&(a<1.2||a>2.2))w.push('Fila '+(i+1)+': densidad '+fmt(a,3)+' g/cc parece imposible');if(isFinite(b)&&(b<0||b>500))w.push('Fila '+(i+1)+': peso de rechazo '+fmt(b,1)+' g parece imposible')}});
+  return w}
+ if(calc.duo){
+  for(let b=0;b<4;b++)for(let i=0;i<4;i++){const h=pf(DU[b*3][i]),f=pf(DU[b*3+1][i]),r=pf(DU[b*3+2][i]);
+   if(isFinite(h)&&(h<1||h>100))w.push('Cuadro '+(b+1)+': altura '+fmt(h,1)+' mm parece imposible');
+   if(isFinite(f)&&(f<1||f>10000))w.push('Cuadro '+(b+1)+': fuerza '+fmt(f,0)+' kgf parece imposible');
+   if(isFinite(r)&&(r<1||r>600))w.push('Cuadro '+(b+1)+': R. mec '+fmt(r,1)+' kg/cm² parece imposible')}
+  return w}
+ const v=vals();
+ (calc.f||[]).forEach(([k,l])=>{const x=valCheck(id,k,v[k]);if(x)w.push(l+': '+fmt(v[k],2)+' parece fuera de lo habitual')});
+ if(id==='gra')for(let i=0;i<9;i++){const x=v['t'+i];if(isFinite(x)&&(x<T[i]-1||x>T[i]+260))w.push('Tamiz '+MA[i]+': '+fmt(x,1)+' g no cuadra con su tara ('+fmt(T[i],1)+' g)')}
+ if(id==='hum'&&isFinite(v.hi)&&isFinite(v.hf)&&v.hf<v.hi)w.push('La humedad final es menor que la inicial: el agua a agregar daría negativa');
+ if(isDap(id)){const o=R(calc.c(v));if(isFinite(o.r)&&(o.r<1||o.r>3))w.push('La densidad aparente resultante ('+fmt(o.r,3)+' g/cc) parece imposible')}
+ if(id==='ata'){const o=R(calc.c(v));if(isFinite(o.r)&&(o.r<0.5||o.r>2.6))w.push('La densidad resultante ('+fmt(o.r,3)+' g/cc) parece imposible')}
+ return w}
+let undoT=null;
+function undoBar(msg,fn){let b=document.getElementById('undob');if(b)b.remove();clearTimeout(undoT);
+ b=document.createElement('div');b.id='undob';
+ b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:150px;z-index:60;background:#111;color:#fff;border-radius:999px;padding:10px 10px 10px 18px;display:flex;gap:12px;align-items:center;font:600 14px system-ui;box-shadow:0 8px 25px rgba(0,0,0,.3);max-width:92vw';
+ b.innerHTML='<span>'+esc(msg)+'</span><button style="background:#fff;color:#111;border:0;border-radius:999px;padding:8px 16px;font:700 14px system-ui">Deshacer</button>';
+ b.querySelector('button').onclick=()=>{clearTimeout(undoT);b.remove();fn()};
+ document.body.appendChild(b);undoT=setTimeout(()=>b.remove(),9000)}
+const _sv63=sv;
+sv=function(){if(!calc)return _sv63();
+ const w=valWarnings();
+ const go=()=>{const id=calc.id,n0=(S.hist[id]||[]).length;_sv63();const n1=(S.hist[id]||[]).length;
+  if(n1>n0)undoBar('Guardado ✓',()=>{S.hist[id].splice(n0,n1-n0);save();render();toast('Guardado deshecho')})};
+ if(!w.length)return go();
+ const o=sheet('<b>Revisá estos valores</b><p class="f" style="margin:8px 0">Pueden ser un error de carga:</p><ul style="margin:0 0 14px;padding-left:20px;font-size:15px;line-height:1.5">'+w.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="row"><button class="g" id="vw-no">Revisar</button><button class="b" id="vw-yes">Guardar igual</button></div>');
+ o.querySelector('#vw-no').onclick=()=>o.remove();
+ o.querySelector('#vw-yes').onclick=()=>{o.remove();go()}};
+const _del63=window.delRec;
+window.delRec=i=>{const e=RECS[i],f=findRec(e);if(!f)return _del63(i);
+ f[0].splice(f[1],1);save();render();
+ undoBar('Registro borrado',()=>{f[0].splice(Math.min(f[1],f[0].length),0,e);save();render();toast('Registro recuperado')})};
+window.clr=()=>{const id=calc&&calc.id;if(!id)return;
+ const snap=JSON.stringify((S.dr||{})[id]||null),tb=typeof TB!=='undefined'?JSON.stringify(TB):null,
+ du=typeof DU!=='undefined'?JSON.stringify({DU,REF,AU}):null;
+ if(calc.tbl)tbInit();if(calc.duo)duInit();
+ if(S.dr)delete S.dr[id];save();render();
+ undoBar('Datos limpiados',()=>{if(snap!=='null')(S.dr=S.dr||{})[id]=JSON.parse(snap);
+  if(calc&&calc.id===id){if(calc.tbl&&tb)TB=JSON.parse(tb);
+   if(calc.duo&&du){const x=JSON.parse(du);DU=x.DU;REF=x.REF;AU=x.AU}}
+  save();render();if(calc&&calc.id===id&&!calc.tbl&&!calc.duo){const d=(S.dr||{})[id]||{};calc.f.forEach(f=>{const e=document.getElementById('i-'+f[0]);if(!f[3]&&e&&d[f[0]]!==undefined)e.value=d[f[0]]});upd()}toast('Datos recuperados')})};
+const _open63=open_;
+open_=function(id){const d=(S.dr||{})[id];
+ const has=d&&(d.TB?d.TB.some(r=>r.some(Boolean)):d.DU?d.DU.some(x=>x.some(Boolean)):Object.keys(d).some(k=>k!=='_ref'&&d[k]!==''&&d[k]!=null));
+ _open63(id);if(has)setTimeout(()=>toast('Borrador recuperado'),350)};
+/* /ERR63 */
 /* ---- resultado fijo + envoltorios ---- */
 const rb=document.createElement('div');rb.id='rbar';document.body.insertBefore(rb,document.querySelector('nav'));
 function rbar(){const rs=document.getElementById('rs'),ok=calc&&tab==='med'&&!calc.duo&&calc.id!=='gra'&&rs&&rs.textContent&&rs.textContent!=='—';rb.className=ok?'on':'';if(ok)rb.innerHTML='<span>'+esc(calc.n)+'</span><b>'+esc(rs.textContent)+'</b>'}
@@ -1342,7 +1408,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=62,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=63,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
