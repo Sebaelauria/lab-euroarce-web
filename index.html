@@ -532,6 +532,11 @@ html.native:not([data-skin=pop]) nav,html.native[data-skin=pop] nav{margin-botto
 .brandbig{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.05;color:var(--tx)}
 .medsmall{font-size:17px!important;color:var(--mu)!important;margin-top:2px!important;font-weight:700}
 .skb{display:none!important}
+
+/* BRAND67 */
+#brand{justify-content:space-between;align-items:center}
+#brand>div{display:flex;align-items:baseline;gap:9px}
+#brandsub{font:600 12.5px system-ui;color:var(--mu);text-align:right}
 </style><script>
 /* Voz nativa: en la app instalada (APK) el WebView no trae reconocimiento de voz; se usa el plugin de Android */
 (()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;const P=C.Plugins.SpeechRecognition,T=C.Plugins.TextToSpeech,A=C.Plugins.App;
@@ -560,7 +565,7 @@ html.native:not([data-skin=pop]) nav,html.native[data-skin=pop] nav{margin-botto
  /* Botón atrás del teléfono: vuelve a Mediciones en vez de cerrar la app */
  if(A&&A.addListener)A.addListener('backButton',()=>{let h=false;try{h=!!(window.__appBack&&window.__appBack())}catch(e){}if(!h){try{A.exitApp()}catch(e){}}})})();
 </script></head><body>
-<div id="brand"><b>Lab Euroarce</b><small>CERÁMICA</small></div><main id="m"></main>
+<div id="brand"><div><b>Lab Euroarce</b><small>CERÁMICA</small></div><span id="brandsub"></span></div><main id="m"></main>
 <nav><button id="t-med" onclick="go('med')"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v6L5.5 18a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3l-5-8.5v-6"/><path d="M8 15h8"/></svg></span>Mediciones</button><button id="t-cal" onclick="go('cal')"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>Calendario</button><button id="t-his" onclick="go('his')"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.5l3 1.8"/></svg></span>Historial</button></nav>
 <script>
 const SH={M:['Mañana','var(--M)'],T:['Tarde','var(--T)'],N:['Noche','var(--N)'],L:['Libre','var(--L)'],P:['Partida','var(--P,#db2777)']};
@@ -669,7 +674,7 @@ function medHTML(){const IC=ICONS,NM={dar:['Redondas','dens. aparente'],dre:['Re
  const live=c=>{const d=(S.dr||{})[c.id];if(!d)return false;if(d.TB)return d.TB.some(r=>r.some(Boolean));if(d.DU)return d.DU.some(x=>x.some(Boolean));return(c.f||[]).some(f=>!f[3]&&d[f[0]]!==undefined&&d[f[0]]!==''&&d[f[0]]!==(f[2]!==undefined?String(f[2]).replace('.',','):''))};
  const dt=new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'});
  const ranked=CALCS.map((c,i)=>({...c,_i:i,_count:(S.hist[c.id]||[]).length})).sort((a,b)=>b._count-a._count||a._i-b._i);
- return `<div class="mh"><div><div class="brandbig">Lab Euroarce</div><h1 class="medsmall">Mediciones · ${dt}</h1></div><div class="hr">${skb()}</div></div><div class="mst"><span><b>${CALCS.reduce((a,c)=>a+(S.hist[c.id]||[]).length,0)}</b> registros</span><span><b>${CALCS.filter(live).length}</b> en curso</span></div><div class="mx">`+ranked.map((c,i)=>{const n=c._count,nm=NM[c.id]||[c.n,''],lv=live(c),size=i<2?'major':i<4?'medium':'compact';return `<button class="mt ${size} ${lv?'lv':''}" style="animation-delay:${i*35}ms" onclick="open_('${c.id}')"><i>${IC[c.id]||ICONS.rec}</i>${n?`<em>${n}</em>`:''}<span><b>${nm[0]}</b><small>${lv?'● en curso':nm[1]}</small></span></button>`}).join('')+`</div><p class="f mfo">Acceso rápido · micrófono disponible</p>`}
+ return `<div class="mh"><div><div class="f">LABORATORIO · ${dt}</div><h1>Mediciones</h1></div><div class="hr">${skb()}</div></div><div class="mst"><span><b>${CALCS.reduce((a,c)=>a+(S.hist[c.id]||[]).length,0)}</b> registros</span><span><b>${CALCS.filter(live).length}</b> en curso</span></div><div class="mx">`+ranked.map((c,i)=>{const n=c._count,nm=NM[c.id]||[c.n,''],lv=live(c),size=i<2?'major':i<4?'medium':'compact';return `<button class="mt ${size} ${lv?'lv':''}" style="animation-delay:${i*35}ms" onclick="open_('${c.id}')"><i>${IC[c.id]||ICONS.rec}</i>${n?`<em>${n}</em>`:''}<span><b>${nm[0]}</b><small>${lv?'● en curso':nm[1]}</small></span></button>`}).join('')+`</div><p class="f mfo">Acceso rápido · micrófono disponible</p>`}
 let TB=[],TC=0,TVX=0,TVV=0;const tbInit=()=>{TC=0;TVX=0;TB=Array.from({length:(calc&&calc.rows)||20},()=>['','']);};
 const pf=s=>parseFloat(String(s).replace(',','.'));
 function tvals(){return TB.map(r=>calc.rf(pf(r[0]),pf(r[1])))}
@@ -1043,7 +1048,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<1500)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v66';
+const APPV='v67';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1355,7 +1360,7 @@ open_=function(id){const d=(S.dr||{})[id];
 const rb=document.createElement('div');rb.id='rbar';document.body.insertBefore(rb,document.querySelector('nav'));
 function rbar(){const rs=document.getElementById('rs'),ok=calc&&tab==='med'&&!calc.duo&&calc.id!=='gra'&&rs&&rs.textContent&&rs.textContent!=='—';rb.className=ok?'on':'';if(ok)rb.innerHTML='<span>'+esc(calc.n)+'</span><b>'+esc(rs.textContent)+'</b>'}
 let RID=null;
-const _r=render;render=function(){RECS=[];if(calc&&calc.id!==RID){RID=calc.id;const d=(S.dr||{})[calc.id];RFL=(d&&d._ref)||''}else if(!calc)RID=null;_r();rbar();if(tab==='his'&&HQ)hq()};
+const _r=render;render=function(){try{const tk=todayK(),sh=((S.days[tk]||{}).s)||(S.sh||{})[tk],bs=document.getElementById('brandsub');if(bs)bs.textContent=new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'})+(sh&&SH[sh]?' · '+SH[sh][0]:'')}catch(e){}RECS=[];if(calc&&calc.id!==RID){RID=calc.id;const d=(S.dr||{})[calc.id];RFL=(d&&d._ref)||''}else if(!calc)RID=null;_r();rbar();if(tab==='his'&&HQ)hq()};
 const _u=upd;upd=function(){_u.apply(this,arguments);if(calc&&!calc.duo){const d=(S.dr||{})[calc.id];if(d&&typeof d==='object'&&d._ref!==RFL){d._ref=RFL;save()}}rbar()};
 const _s=sv;sv=function(){const id=calc&&calc.id,n0=id?(S.hist[id]||[]).length:0;_s();toast(id&&(S.hist[id]||[]).length>n0?'Guardado ✓':'Faltan datos para guardar')};
 render();
@@ -1384,7 +1389,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=66,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=67,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
