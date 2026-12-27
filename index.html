@@ -914,26 +914,27 @@ history.replaceState({tab:'med',c:null},'');render();
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,TTS=window.speechSynthesis;
 const nz=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const $=id=>document.getElementById(id);
-let SAYID=0,LH='',LT=0,on=false,st='idle',rec=null,pend=null,last='',lf=null,UN=[],wl=null;
+let SAYID=0,LH='',LT=0,on=false,st='idle',rec=null,pend=null,last='',lf=null,UN=[],wl=null,lT=null;
+function scheduleListen(ms){clearTimeout(lT);lT=setTimeout(listen,ms)}
 const fab=document.createElement('button');fab.id='vf';fab.innerHTML='<span>'+ICONS.mic+'</span>Voz';fab.setAttribute('aria-label','Asistente de voz');
 const pn=document.createElement('div');pn.id='vp';pn.innerHTML='<div id="vo"></div><div id="vs"></div><div id="vt"></div><div id="vr"></div><button id="vx">Terminar</button>';
 document.querySelector('nav').appendChild(fab);document.body.insertBefore(pn,document.querySelector('nav'));
 function setSt(s,m){st=s;pn.className='v-'+s;$('vs').textContent=m||({listening:'Escuchando…',thinking:'Procesando…',speaking:'Respondiendo (tocá el círculo para interrumpir)',idle:'Asistente apagado'})[s]}
 function stopRec(){try{rec&&rec.abort()}catch(e){}}
-function off(){on=false;stopRec();try{TTS&&TTS.cancel()}catch(e){}try{wl&&wl.release()}catch(e){}wl=null;pn.style.display='none';fab.classList.remove('on');setSt('idle')}
-function fail(t){on=false;stopRec();try{TTS&&TTS.cancel()}catch(e){}fab.classList.remove('on');setSt('idle');$('vr').textContent=t;$('vt').textContent='';$('vx').textContent='Cerrar'}
-function say(t,then){last=t;$('vr').textContent=t;if(!TTS){then?then():listen();return}
+function off(){clearTimeout(lT);on=false;stopRec();try{TTS&&TTS.cancel()}catch(e){}try{wl&&wl.release()}catch(e){}wl=null;pn.style.display='none';fab.classList.remove('on');setSt('idle')}
+function fail(t){clearTimeout(lT);on=false;stopRec();try{TTS&&TTS.cancel()}catch(e){}fab.classList.remove('on');setSt('idle');$('vr').textContent=t;$('vt').textContent='';$('vx').textContent='Cerrar'}
+function say(t,then){clearTimeout(lT);last=t;$('vr').textContent=t;if(!TTS){then?then():listen();return}
  stopRec();if(TTS.silentCancel)TTS.silentCancel();else TTS.cancel();setSt('speaking');const sid=++SAYID,u=new SpeechSynthesisUtterance(t),V=TTS.getVoices();
  const v=V.find(x=>/^es[-_](AR|US|MX)/i.test(x.lang))||V.find(x=>/^es/i.test(x.lang));u.lang=v?v.lang:'es-AR';if(v)u.voice=v;u.rate=1.1;
- let fin=false;const doneSay=()=>{if(fin||sid!==SAYID)return;fin=true;if(st==='speaking'&&on){bp=true;setSt('listening');then?then():setTimeout(listen,450)}};u.onend=u.onerror=doneSay;setTimeout(doneSay,3500+t.length*220);setTimeout(()=>{if(!fin&&sid===SAYID)try{TTS.speak(u)}catch(e){doneSay()}},250)}
+ let fin=false;const doneSay=()=>{if(fin||sid!==SAYID)return;fin=true;if(st==='speaking'&&on){bp=true;setSt('listening');then?then():scheduleListen(450)}};u.onend=u.onerror=doneSay;setTimeout(doneSay,5000+t.length*260);setTimeout(()=>{if(!fin&&sid===SAYID)try{TTS.speak(u)}catch(e){doneSay()}},250)}
 let bp=false,ac=null;
 function beep(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.06;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.08)}catch(e){}}
-function mk(){rec=new SR();rec.lang='es-AR';rec.interimResults=true;rec.continuous=false;
- rec.onresult=e=>{rec._got=true;let f='',i='';for(const r of e.results){if(r.isFinal)f+=r[0].transcript;else i+=r[0].transcript}$('vt').textContent=f||i;if(f&&st==='listening')handle(f)};
- rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')fail('No tengo permiso para usar el micrófono. Habilitalo en los ajustes del navegador para este sitio.');else if(e.error==='network')fail('Sin conexión: el reconocimiento de voz de Android necesita internet.');else if(e.error==='audio-capture')fail('No encuentro un micrófono disponible.')};
- rec.onstart=()=>{if(bp){bp=false;beep()}};
- rec.onend=()=>{if(on&&st==='listening')setTimeout(listen,150)}}
-function listen(){if(!on)return;setSt('listening');if(!rec)mk();rec._got=false;const t0=rec._t0=Date.now();try{rec.start()}catch(e){rec=null;setTimeout(listen,300);return}setTimeout(()=>{if(on&&st==='listening'&&rec&&rec._t0===t0&&!rec._got){window.__vlog&&__vlog('mic: sin resultado en 12s, reinicio');stopRec();rec=null;setTimeout(listen,350)}},12000)}
+function mk(){const r=new SR();rec=r;r.lang='es-AR';r.interimResults=true;r.continuous=false;
+ r.onresult=e=>{if(rec!==r)return;r._got=true;r._active=false;let f='',i='';for(const x of e.results){if(x.isFinal)f+=x[0].transcript;else i+=x[0].transcript}$('vt').textContent=f||i;if(f&&st==='listening')handle(f)};
+ r.onerror=e=>{if(rec!==r)return;if(e.error==='not-allowed'||e.error==='service-not-allowed')fail('No tengo permiso para usar el micrófono. Habilitalo en los ajustes del navegador para este sitio.');else if(e.error==='network')fail('Sin conexión: el reconocimiento de voz de Android necesita internet.');else if(e.error==='audio-capture')fail('No encuentro un micrófono disponible.')};
+ r.onstart=()=>{if(rec===r&&bp){bp=false;beep()}};
+ r.onend=()=>{r._active=false;if(rec===r&&on&&st==='listening')scheduleListen(150)}}
+function listen(){if(!on)return;if(rec&&rec._active)return;setSt('listening');if(!rec)mk();const r=rec;r._got=false;r._active=true;const t0=r._t0=Date.now();try{r.start()}catch(e){r._active=false;rec=null;scheduleListen(300);return}setTimeout(()=>{if(on&&st==='listening'&&rec===r&&r._t0===t0&&!r._got&&r._active){window.__vlog&&__vlog('mic: sin resultado en 12s, reinicio');r._active=false;stopRec();rec=null;scheduleListen(350)}},12000)}
 async function start(){if(!SR){pn.style.display='grid';fail('Este navegador no permite reconocimiento de voz. Abrí la app en Chrome para Android.');return}
  on=true;UN=[];pend=null;pn.style.display='grid';$('vx').textContent='Terminar';$('vt').textContent='';fab.classList.add('on');
  try{wl=await navigator.wakeLock.request('screen')}catch(e){}
@@ -1074,7 +1075,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<1500)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v74';
+const APPV='v75';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1415,7 +1416,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=74,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=75,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
