@@ -556,17 +556,24 @@ main#m.home-screen{padding-left:16px!important;padding-right:16px!important}
  /* Una sola sesion de microfono en todo el sistema: las sesiones se encolan
     en una cadena global y nunca hay dos P.start() vivos a la vez. */
  let micChain=Promise.resolve(),micGen=0,micDirty=false,micOpen=false,micLM='',micLT=0;
- const micStop=async()=>{try{await Promise.race([P.stop(),new Promise(r=>setTimeout(r,600))])}catch(e){}};
+ const micStop=async()=>{try{await Promise.race([P.stop(),new Promise(r=>setTimeout(r,350))])}catch(e){}};
  class NativeSR{constructor(){this.lang='es-AR';this.onresult=this.onerror=this.onend=this.onstart=null;this._id=0;this._on=false}
   start(){if(this._on)return;const id=++this._id,g=++micGen;this._on=true;vl('mic: pide sesion #'+g);
    const run=async()=>{
     try{if(g!==micGen){vl('mic: sesion #'+g+' cancelada antes de abrir');return}
-     if(micDirty){micDirty=false;await micStop();await new Promise(r=>setTimeout(r,250));if(g!==micGen)return}
+     if(micDirty){micDirty=false;await micStop();await new Promise(r=>setTimeout(r,150));if(g!==micGen)return}
      const p=await P.requestPermissions();if(g!==micGen)return;
      if(p.speechRecognition!=='granted'){this.onerror&&this.onerror({error:'not-allowed'});return}
-     this.onstart&&this.onstart();vl('mic: abre #'+g);micOpen=true;
-     const r=await Promise.race([P.start({language:this.lang||'es-AR',maxResults:5,prompt:'',partialResults:false,popup:false}),
-       new Promise(r=>setTimeout(()=>r({__timeout:1}),15000))]);
+     this.onstart&&this.onstart();vl('mic: abre #'+g);
+     let r=null;
+     for(let att=0;att<3;att++){
+      const t0=Date.now();micOpen=true;
+      try{r=await Promise.race([P.start({language:this.lang||'es-AR',maxResults:5,prompt:'',partialResults:false,popup:false}),
+        new Promise(r=>setTimeout(()=>r({__timeout:1}),15000))]);break}
+      catch(e){micOpen=false;
+       if(g!==micGen||Date.now()-t0>600||att===2)throw e;
+       vl('mic: error instantaneo, reintento '+(att+1));
+       await new Promise(r=>setTimeout(r,650));if(g!==micGen)return}}
      micOpen=false;if(r&&r.__timeout){vl('mic: #'+g+' sin respuesta en 15s, cierro');await micStop();return}
      if(g!==micGen){vl('mic: #'+g+' viejo, descartado');return}
      const m=pick(r&&r.matches);
@@ -942,7 +949,7 @@ function fail(t){clearTimeout(lT);on=false;stopRec();try{TTS&&TTS.cancel()}catch
 function say(t,then){clearTimeout(lT);last=t;$('vr').textContent=t;if(!TTS){then?then():listen();return}
  stopRec();if(TTS.silentCancel)TTS.silentCancel();else TTS.cancel();setSt('speaking');const sid=++SAYID,u=new SpeechSynthesisUtterance(t),V=TTS.getVoices();
  const v=V.find(x=>/^es[-_](AR|US|MX)/i.test(x.lang))||V.find(x=>/^es/i.test(x.lang));u.lang=v?v.lang:'es-AR';if(v)u.voice=v;u.rate=1.1;
- let fin=false;const doneSay=()=>{if(fin||sid!==SAYID)return;fin=true;if(st==='speaking'&&on){bp=true;setSt('listening');then?then():scheduleListen(250)}};u.onend=u.onerror=doneSay;setTimeout(doneSay,8000+t.length*350);setTimeout(()=>{if(!fin&&sid===SAYID)try{TTS.speak(u)}catch(e){doneSay()}},250)}
+ let fin=false;const doneSay=()=>{if(fin||sid!==SAYID)return;fin=true;if(st==='speaking'&&on){bp=true;setSt('listening');then?then():scheduleListen(600)}};u.onend=u.onerror=doneSay;setTimeout(doneSay,8000+t.length*350);setTimeout(()=>{if(!fin&&sid===SAYID)try{TTS.speak(u)}catch(e){doneSay()}},250)}
 let bp=false,ac=null;
 function beep(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.06;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.08)}catch(e){}}
 function mk(){const r=new SR();rec=r;r.lang='es-AR';r.interimResults=true;r.continuous=false;
@@ -1091,7 +1098,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<4000)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v77';
+const APPV='v78';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1432,7 +1439,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=77,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=78,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
