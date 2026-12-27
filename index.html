@@ -548,50 +548,28 @@ main#m.home-screen{padding-left:16px!important;padding-right:16px!important}
 .home-screen .mh{padding:21px 20px!important;min-height:0!important;border-radius:24px!important;margin:0 0 18px!important}
 .home-screen .mh h1{font-size:29px!important}
 @media(max-width:380px){.home-screen .mh{padding:18px 15px!important}.home-screen .mh h1{font-size:25px!important}}
-</style><script>
-/* Voz nativa: en la app instalada (APK) el WebView no trae reconocimiento de voz; se usa el plugin de Android */
-(()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;const P=C.Plugins.SpeechRecognition,T=C.Plugins.TextToSpeech,A=C.Plugins.App;
- const pick=a=>a&&a.length?(a.find(x=>/\d/.test(x))||a[0]):'';
- const vl=m=>{const L=(window.__VL=window.__VL||[]);L.push((Date.now()%100000)+' '+m);if(L.length>80)L.shift()};window.__vlog=vl;
- class NativeSR{constructor(){this.lang='es-AR';this.onresult=this.onerror=this.onend=this.onstart=null;this._id=0;this._on=false;this._dirty=false;this._lm='';this._lt=0}
-  async start(){if(this._on)return;const id=++this._id;this._on=true;this._done=false;vl('mic: inicia #'+id);
-   try{if(this._dirty){this._dirty=false;try{await Promise.race([P.stop(),new Promise(r=>setTimeout(r,500))])}catch(e){}await new Promise(r=>setTimeout(r,120));if(id!==this._id)return}
-    try{const l=await Promise.race([P.isListening(),new Promise(r=>setTimeout(()=>r(null),400))]);if(l&&l.listening){vl('mic: habia una sesion abierta, la cierro');await window.__micOff()}}catch(e){}
-    {const gap=450-(Date.now()-(this._endT||0));if(gap>0)await new Promise(r=>setTimeout(r,gap));if(id!==this._id)return}
-    if(!window.__micOK){const p=await P.requestPermissions();if(id!==this._id)return;if(p.speechRecognition!=='granted'){this.onerror&&this.onerror({error:'not-allowed'});return}window.__micOK=true}
-    this.onstart&&this.onstart();
-    /* Si el reconocedor muere en el primer segundo y medio (pasa justo despues de
-       que la app habla), reintenta por dentro: sin segundo pitido ni segunda sesion visible. */
-    let r=null;
-    for(let att=0;;att++){const t0=Date.now();
-     try{r=await P.start({language:this.lang||'es-AR',maxResults:5,prompt:'',partialResults:false,popup:false});break}
-     catch(e){const tx=String(e&&e.message||e);if(id!==this._id||att>=3||Date.now()-t0>1800||/network|server|permission|denied/i.test(tx))throw e;
-      vl('mic: murio al abrir ('+tx.slice(0,40)+'), reintento '+(att+1));
-      await new Promise(r=>setTimeout(r,400*(att+1)));if(id!==this._id)return}}
-    const m=pick(r&&r.matches);
-    if(id!==this._id){vl('mic: #'+id+' viejo, descartado');return}
-    if(m&&this.onresult){const now=Date.now();if(m===this._lm&&now-this._lt<2000)vl('mic: resultado repetido, ignorado');else{this._lm=m;this._lt=now;this._done=true;vl('mic: oyo "'+m+'"');const it=[{transcript:m,confidence:1}];it.isFinal=true;this.onresult({resultIndex:0,results:[it]})}}}
-   catch(e){if(id!==this._id)return;const t=String(e&&e.message||e);vl('mic: error '+t.slice(0,60));if(/network|server/i.test(t))this.onerror&&this.onerror({error:'network'});else if(/permission|denied/i.test(t))this.onerror&&this.onerror({error:'not-allowed'})}
-   finally{this._endT=Date.now();if(id===this._id){this._on=false;vl('mic: termina #'+id);this.onend&&this.onend()}}}
-  stop(){try{P.stop()}catch(e){}}
-  abort(){if(this._done){this._done=false;this._id++;this._on=false;return}if(this._on)this._dirty=true;this._id++;this._on=false;try{P.stop()}catch(e){}}}
- window.SpeechRecognition=NativeSR;
- window.__SRP=P;
- window.__micWarm=()=>{try{const q=P.start({language:'es-AR',maxResults:1,prompt:'',partialResults:false,popup:false});q&&q.catch&&q.catch(()=>{});vl('mic: sesion descartable')}catch(e){}};
- window.__micOff=async()=>{try{await Promise.race([P.stop(),new Promise(r=>setTimeout(r,500))])}catch(e){}
-  for(let i=0;i<8;i++){try{const l=await P.isListening();if(!l||!l.listening)break}catch(e){break}
-   await new Promise(r=>setTimeout(r,100))}vl('mic: apagado y verificado')};
- /* Voz hablada: el WebView de Android no trae speechSynthesis; se usa el motor de voz del teléfono */
- if(T){let tk=0,cur=null;const LG=['es-AR','es-MX','es-US','es-ES',null];
-  const talk=async(text,rate)=>{for(const l of LG){try{const o={text:text,rate:rate||1,pitch:1,volume:1,category:'ambient'};if(l)o.lang=l;const r=await Promise.race([T.speak(o).then(()=>1),new Promise(r=>setTimeout(()=>r(2),6000+text.length*300))]);if(r===2){vl('voz: timeout, sigo igual');try{T.stop()}catch(e){}}return true}catch(e){if(!/lang|support|missing/i.test(String(e&&e.message||e)))return false}}return false};
-  window.SpeechSynthesisUtterance=class{constructor(t){this.text=t;this.lang='es-AR';this.rate=1;this.voice=null;this.onend=this.onerror=null}};
-  window.speechSynthesis={getVoices:()=>[],
-   silentCancel(){cur=null;tk++;try{T.stop()}catch(e){}},
-   cancel(){const u=cur;cur=null;tk++;try{T.stop()}catch(e){}if(u&&u.onend)setTimeout(()=>u.onend(),0)},
-   speak(u){const id=++tk;cur=u;vl('voz: dice "'+String(u.text).slice(0,40)+'"');talk(u.text,Math.min(1.3,u.rate||1)).then(ok=>{if(id!==tk)return;cur=null;vl('voz: terminó'+(ok?'':' (con error)'));const f=ok?u.onend:u.onerror;if(f)f()})}}}
- /* Botón atrás del teléfono: vuelve a Mediciones en vez de cerrar la app */
- if(A&&A.addListener)A.addListener('backButton',()=>{let h=false;try{h=!!(window.__appBack&&window.__appBack())}catch(e){}if(!h){try{A.exitApp()}catch(e){}}})})();
-</script></head><body>
+</style><script>/* Voz nativa simple: el WebView del APK no trae reconocimiento; se usa el plugin.
+   Se comporta como Chrome: start escucha una frase, stop la corta. */
+(()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;
+ const P=C.Plugins.SpeechRecognition,T=C.Plugins.TextToSpeech,A=C.Plugins.App;
+ if(A&&A.addListener)A.addListener('backButton',()=>{let h=false;try{h=!!(window.__appBack&&window.__appBack())}catch(e){}if(!h){try{A.exitApp()}catch(e){}}});
+ if(P){class NativeSR{constructor(){this.lang='es-AR';this.interimResults=true;this.continuous=false;this._id=0}
+   async start(){const id=++this._id;
+     try{if(!window.__micOK){const p=await P.requestPermissions();if(id!==this._id)return;
+       if(p.speechRecognition!=='granted'){this.onerror&&this.onerror({error:'not-allowed'});return}window.__micOK=true}
+      const r=await P.start({language:this.lang,maxResults:5,prompt:'',partialResults:false,popup:false});
+      if(id!==this._id)return;
+      const m=(r&&r.matches)||[];
+      if(m.length&&this.onresult)this.onresult({results:[Object.assign([{transcript:m[0]}],{isFinal:true})]});
+      else if(this.onerror)this.onerror({error:'no-speech'})}
+     catch(e){if(id===this._id&&this.onerror)this.onerror({error:'network'})}
+     if(id===this._id&&this.onend)this.onend()}
+   stop(){this._id++;try{const q=P.stop();q&&q.catch&&q.catch(()=>{})}catch(e){}}
+   abort(){this.stop()}}
+  window.SpeechRecognition=NativeSR;window.webkitSpeechRecognition=NativeSR}
+ if(T){window.speechSynthesis={speak(u){T.speak({text:u.text,lang:'es-AR',rate:1.05}).then(()=>u.onend&&u.onend(),()=>u.onerror&&u.onerror())},
+   cancel(){try{const q=T.stop();q&&q.catch&&q.catch(()=>{})}catch(e){}}};
+  window.SpeechSynthesisUtterance=class{constructor(t){this.text=t}}} })();</script></head><body>
 <div id="brand"><div><b>Lab Euroarce</b><small>CERÁMICA</small></div><span id="brandsub"></span></div><main id="m"></main>
 <nav><button id="t-med" onclick="go('med')"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v6L5.5 18a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3l-5-8.5v-6"/><path d="M8 15h8"/></svg></span>Mediciones</button><button id="t-cal" onclick="go('cal')"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>Calendario</button><button id="t-his" onclick="go('his')"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.5l3 1.8"/></svg></span>Historial</button></nav>
 <script>
@@ -716,7 +694,7 @@ function medHTML(){const IC=ICONS,NM={dar:['Redondas','dens. aparente'],dre:['Re
  const live=c=>{const d=(S.dr||{})[c.id];if(!d)return false;if(d.TB)return d.TB.some(r=>r.some(Boolean));if(d.DU)return d.DU.some(x=>x.some(Boolean));return(c.f||[]).some(f=>!f[3]&&d[f[0]]!==undefined&&d[f[0]]!==''&&d[f[0]]!==(f[2]!==undefined?String(f[2]).replace('.',','):''))};
  const dt=new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'});
  const ranked=CALCS.map((c,i)=>({...c,_i:i,_count:(S.hist[c.id]||[]).length})).sort((a,b)=>b._count-a._count||a._i-b._i);
- return `<div class="mh"><div><h1><span class="pulse"></span>Mediciones</h1></div><div class="hr">${skb()}</div></div><div class="mst"><span><b>${CALCS.reduce((a,c)=>a+(S.hist[c.id]||[]).length,0)}</b> registros</span><span><b>${CALCS.filter(live).length}</b> en curso</span></div><div class="mx">`+ranked.map((c,i)=>{const n=c._count,nm=NM[c.id]||[c.n,''],lv=live(c),size=i<2?'major':i<4?'medium':'compact';return `<button class="mt ${size} ${lv?'lv':''}" style="animation-delay:${i*35}ms" onclick="open_('${c.id}')"><i>${IC[c.id]||ICONS.rec}</i>${n?`<em>${n}</em>`:''}<span><b>${nm[0]}</b><small>${lv?'● en curso':nm[1]}</small></span></button>`}).join('')+`</div><p class="f mfo">Acceso rápido · micrófono disponible</p>`}
+ return `<div class="mh"><div><h1><span class="pulse"></span>Mediciones</h1></div><div class="hr">${skb()}</div></div><div class="mst"><span><b>${CALCS.reduce((a,c)=>a+(S.hist[c.id]||[]).length,0)}</b> registros</span><span><b>${CALCS.filter(live).length}</b> en curso</span></div><div class="mx">`+ranked.map((c,i)=>{const n=c._count,nm=NM[c.id]||[c.n,''],lv=live(c),size=i<2?'major':i<4?'medium':'compact';return `<button class="mt ${size} ${lv?'lv':''}" style="animation-delay:${i*35}ms" onclick="open_('${c.id}')"><i>${IC[c.id]||ICONS.rec}</i>${n?`<em>${n}</em>`:''}<span><b>${nm[0]}</b><small>${lv?'● en curso':nm[1]}</small></span></button>`}).join('')+`</div><p class="f mfo">Acceso rápido</p>`}
 let TB=[],TC=0,TVX=0,TVV=0;const tbInit=()=>{TC=0;TVX=0;TB=Array.from({length:(calc&&calc.rows)||20},()=>['','']);};
 const pf=s=>parseFloat(String(s).replace(',','.'));
 function tvals(){return TB.map(r=>calc.rf(pf(r[0]),pf(r[1])))}
@@ -930,54 +908,27 @@ history.replaceState({tab:'med',c:null},'');render();
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,TTS=window.speechSynthesis;
 const nz=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const $=id=>document.getElementById(id);
-let SAYID=0,LH='',LT=0,on=false,st='idle',rec=null,pend=null,last='',lf=null,UN=[],wl=null;
+let on=false,st='idle',rec=null,pend=null,last='',lf=null,UN=[],wl=null;
 const fab=document.createElement('button');fab.id='vf';fab.innerHTML='<span>'+ICONS.mic+'</span>Voz';fab.setAttribute('aria-label','Asistente de voz');
 const pn=document.createElement('div');pn.id='vp';pn.innerHTML='<div id="vo"></div><div id="vs"></div><div id="vt"></div><div id="vr"></div><button id="vx">Terminar</button>';
 document.querySelector('nav').appendChild(fab);document.body.insertBefore(pn,document.querySelector('nav'));
 function setSt(s,m){st=s;pn.className='v-'+s;$('vs').textContent=m||({listening:'Escuchando…',thinking:'Procesando…',speaking:'Respondiendo (tocá el círculo para interrumpir)',idle:'Asistente apagado'})[s]}
-const eng={open:false,starting:false,last:'',handled:'',timer:null,muteUntil:0,listeners:false};
-function closeMic(){eng.open=false;eng.last='';eng.handled='';clearTimeout(eng.timer);
- if(window.__SRP){try{const q=__SRP.stop();q&&q.catch&&q.catch(()=>{})}catch(e){}}
- try{rec&&rec.abort()}catch(e){}}
-function stopRec(){closeMic()}
-function onPartial(data){let text=(data&&data.matches&&(data.matches.find(x=>/\d/.test(x))||data.matches[0]))||'';
- if(eng.handled&&text.startsWith(eng.handled))text=text.slice(eng.handled.length).trim();
- if(!text)return;
- if(st!=='listening'||Date.now()<eng.muteUntil){eng.last=text;return}
- $('vt').textContent=text;
- if(text===eng.last)return;eng.last=text;clearTimeout(eng.timer);
- eng.timer=setTimeout(()=>{if(on&&st==='listening'&&eng.last&&eng.last!==eng.handled){
-   const a=nz(eng.last).replace(/[^a-z0-9 ]/g,'').trim(),b=nz(last||'').replace(/[^a-z0-9 ]/g,'').trim();
-   if(a&&b&&(b.includes(a)||a.includes(b))){eng.handled=eng.last;return}
-   eng.handled=eng.last;window.__vlog&&__vlog('mic: oyo "'+eng.last+'"');handle(eng.last)}},900)}
-async function openMic(){if(!on||eng.open||eng.starting||!window.__SRP)return;eng.starting=true;
- try{if(!eng.listeners){eng.listeners=true;
-   await __SRP.addListener('partialResults',onPartial);
-   await __SRP.addListener('listeningState',d=>{
-     if(d&&d.status==='stopped'){eng.open=false;eng.last='';eng.handled='';if(on)setTimeout(openMic,500)}})}
-  if(!window.__micOK){const pm=await __SRP.requestPermissions();
-   if(pm.speechRecognition!=='granted'){fail('No tengo permiso para usar el micrófono.');return}
-   window.__micOK=true}
-  await __SRP.start({language:'es-AR',maxResults:5,prompt:'',partialResults:true,popup:false});
-  eng.open=true;window.__vlog&&__vlog('mic: sesion unica abierta')}
- catch(e){eng.open=false;if(on)setTimeout(openMic,600)}
- eng.starting=false}
+function stopRec(){try{rec&&rec.abort()}catch(e){}}
 function off(){on=false;stopRec();try{TTS&&TTS.cancel()}catch(e){}try{wl&&wl.release()}catch(e){}wl=null;pn.style.display='none';fab.classList.remove('on');setSt('idle')}
 function fail(t){on=false;stopRec();try{TTS&&TTS.cancel()}catch(e){}fab.classList.remove('on');setSt('idle');$('vr').textContent=t;$('vt').textContent='';$('vx').textContent='Cerrar'}
 function say(t,then){last=t;$('vr').textContent=t;if(!TTS){then?then():listen();return}
- eng.muteUntil=Date.now()+60000;if(TTS.silentCancel)TTS.silentCancel();else TTS.cancel();setSt('speaking');const sid=++SAYID,u=new SpeechSynthesisUtterance(t),V=TTS.getVoices();
+ stopRec();TTS.cancel();setSt('speaking');const u=new SpeechSynthesisUtterance(t),V=TTS.getVoices();
  const v=V.find(x=>/^es[-_](AR|US|MX)/i.test(x.lang))||V.find(x=>/^es/i.test(x.lang));u.lang=v?v.lang:'es-AR';if(v)u.voice=v;u.rate=1.1;
- u.onend=u.onerror=()=>{if(sid!==SAYID)return;if(st==='speaking'&&on){eng.last='';eng.handled='';eng.muteUntil=Date.now()+1200;setSt('listening');openMic();if(then)then()}};
- TTS.speak(u)}
+ u.onend=u.onerror=()=>{if(st==='speaking'&&on){bp=true;setSt('listening');then?then():setTimeout(listen,200)}};TTS.speak(u)}
 let bp=false,ac=null;
 function beep(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.06;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.08)}catch(e){}}
 function mk(){rec=new SR();rec.lang='es-AR';rec.interimResults=true;rec.continuous=false;
  rec.onresult=e=>{let f='',i='';for(const r of e.results){if(r.isFinal)f+=r[0].transcript;else i+=r[0].transcript}$('vt').textContent=f||i;if(f&&st==='listening')handle(f)};
  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')fail('No tengo permiso para usar el micrófono. Habilitalo en los ajustes del navegador para este sitio.');else if(e.error==='network')fail('Sin conexión: el reconocimiento de voz de Android necesita internet.');else if(e.error==='audio-capture')fail('No encuentro un micrófono disponible.')};
- rec.onstart=()=>{};
- rec.onend=()=>{if(on&&st==='listening')setTimeout(listen,500)}}
-function listen(){if(!on)return;setSt('listening');if(window.__SRP){openMic();return}if(!rec)mk();try{rec.start()}catch(e){}}
-async function start(){if(on)return;if(!SR){pn.style.display='grid';fail('Este navegador no permite reconocimiento de voz. Abrí la app en Chrome para Android.');return}
+ rec.onstart=()=>{if(bp){bp=false;beep()}};
+ rec.onend=()=>{if(on&&st==='listening')setTimeout(listen,150)}}
+function listen(){if(!on)return;setSt('listening');if(!rec)mk();try{rec.start()}catch(e){}}
+async function start(){if(!SR){pn.style.display='grid';fail('Este navegador no permite reconocimiento de voz. Abrí la app en Chrome para Android.');return}
  on=true;UN=[];pend=null;pn.style.display='grid';$('vx').textContent='Terminar';$('vt').textContent='';fab.classList.add('on');
  try{wl=await navigator.wakeLock.request('screen')}catch(e){}
  say('Hola, te escucho.')}
@@ -997,13 +948,12 @@ function wn(a,i){let k=i,tot=0;const c=chunk(a,k);
  const r=chunk(a,k);if(r&&a[k]!=='cero'){tot+=r[0];k=r[1]}return[tot,k]}
 const AL={ciete:'siete',sinco:'cinco',ceis:'seis',sies:'seis',nuebe:'nueve',sincuenta:'cincuenta',cinquenta:'cincuenta'},NW=Object.keys(U).concat(Object.keys(TN),Object.keys(HN));
 function fz(w){if(has(AL,w))return AL[w];if(w.length<6||/\d/.test(w)||w==='veinti'||has(U,w)||has(TN,w)||has(HN,w))return w;const d=w.length>=10?2:1;for(const k of NW)if(k.length>=6&&Math.abs(k.length-w.length)<=d&&lev(w,k)<=d)return k;return w}
-function norm(t){t=nz(t).replace(/([a-z0-9]),([0-9])/g,'$1 , $2');const a=t.split(/\s+/).filter(Boolean),c=a.map(x=>fz(x.replace(/[.,;:!?]+$/,''))),o=[];
+function norm(t){t=nz(t);const a=t.split(/\s+/).filter(Boolean),c=a.map(x=>fz(x.replace(/[.,;:!?]+$/,''))),o=[];
  for(let i=0;i<a.length;){const r=(has(U,c[i])||has(TN,c[i])||has(HN,c[i])||c[i]==='mil'||c[i]==='veinti')?wn(c,i):null;if(r){o.push(String(r[0]));i=r[1]}else{o.push(a[i]);i++}}
- t=o.join(' ').replace(/(\d)\s*[.,]\s*(\d)/g,'$1#$2');
+ t=o.join(' ').replace(/(\d)[.,](\d)/g,'$1#$2');
  return t.replace(/(\d+)\s+(?:coma|punto|con|como)\s+(\d+(?:\s\d(?!\d|\s+(?:coma|punto|con|como)))*)/g,(m,a,b)=>a+'#'+b.replace(/\s/g,''))}
 const fmtN=n=>String(n).replace('.',',');
 const spk=s=>s.replace('.',',').replace('%',' por ciento').replace('g/cc',' gramos por centímetro cúbico').replace(/·/g,' por ').replace(/−/g,' menos ').replace('ρ','densidad').replace(/ \/ /g,' dividido ');
-const FILL=/^(eh|em|mm|este|esto|bueno|ok|okay|dale|entonces|vale|bien|mira|pues|ya|fue|era|sale|da|dio|dice|aca|ahi|punto|coma)$/;
 const STOP=/^(el|la|los|las|de|del|en|al|a|como|que|valor|campo|con|y|e|pone|poner|pon|carga|cargar|ingresa|ingresar|anota|anotar|cambia|cambialo|cambiar|es|son|numero|mas|menos|suma|sumale|sumar|resta|restale|restar|igual|ese|eso|esa|lo|primer|primero|segundo|tercero|cuarto|quinto|sexto|septimo|octavo|noveno|decimo|siguiente|proximo|dato|datos|corregi|corregir|modifica)$/;
 const mm=l=>l[0]==='>'?'mayor a '+l.slice(1):l[0]==='<'?'menor a '+l.slice(1):l.replace('-',' a ');
 const lab=k=>{if(calc.id==='gra'&&/^t\d$/.test(k)){const i=+k[1];return 'Tamiz '+(i+1)+', '+mm(MA[i])+' micrones'}return calc.f.find(x=>x[0]===k)[1].replace(/\s*\(.*?\)/g,'')};
@@ -1023,7 +973,7 @@ function ff(ws,nums){ws=ws.filter(w=>!UNITS.test(w));if(!ws.length)return[];
  if(c.length>1&&nums.length>1){const c2=c.filter(f=>f[2].includes(nums[0]));if(c2.length===1){c=c2;nums.shift()}}
  if(c.length>1){const ex=c.filter(f=>f[2].every(l=>ws.some(w=>sim(w,l)>=.8)));if(ex.length===1)c=ex}
  return c.map(f=>[f[0],f[1]])}
-function put(k,val){const el=$('i-'+k),old=el.value,id=calc.id;UN.push(()=>{const e=$('i-'+k);if(calc&&calc.id===id&&e){e.value=old;upd()}});el.value=val===''?'':fmtN(val);upd();lf=k;if(val!==''&&window.valCheck){const w=valCheck(id,k,+val);if(w)setTimeout(()=>toast(w),60)}}
+function put(k,val){const el=$('i-'+k),old=el.value,id=calc.id;UN.push(()=>{const e=$('i-'+k);if(calc&&calc.id===id&&e){e.value=old;upd()}});el.value=val===''?'':fmtN(val);upd();lf=k}
 const ORD={primer:0,primero:0,segundo:1,tercero:2,cuarto:3,quinto:4,sexto:5,septimo:6,octavo:7,noveno:8,decimo:9};
 const done=()=>calc.f.every(x=>$('i-'+x[0]).value!=='');
 const nxt=()=>calc.f.find(x=>!$('i-'+x[0]).value);
@@ -1035,9 +985,9 @@ function setStd(t,nums,del){
  const chg=del||rel||/\b(cambia|cambialo|cambiar|corregi|corregir|modifica|ese|eso|esa)\b/.test(t);
  const od=t.match(/\b(primer|primero|segundo|tercero|cuarto|quinto|sexto|septimo|octavo|noveno|decimo)\b/),sg=/\b(siguiente|proximo)\b/.test(t);
  const tm=calc.seq&&t.match(/\btamiz\s+(\d+)\b/);if(tm){const i=nums.indexOf(tm[1]);if(i>=0)nums.splice(i,1)}
- const ws=calc.seq?[]:t.replace(/\d+(#\d+)?/g,' ').split(/[^a-z]+/).filter(w=>w&&!STOP.test(w)&&!UNITS.test(w)&&!FILL.test(w)&&!/^(borra|borrar|elimina|quita|saca)$/.test(w));
+ const ws=calc.seq?[]:t.replace(/\d+(#\d+)?/g,' ').split(/[^a-z]+/).filter(w=>w&&!STOP.test(w)&&!/^(borra|borrar|elimina|quita|saca)$/.test(w));
  let k=null;if(tm&&calc.f[+tm[1]])k=calc.f[+tm[1]][0];
- if(ws.length){const c=ff(ws,nums);if(c.length>1){say('Hay varias opciones: '+c.map(x=>x[1].trim()).join(', ')+'. ¿Cuál querés?');return}if(c.length===1)k=c[0][0];else if(!nums.length){say('No encontré ese campo. Los campos de esta medición son: '+calc.f.slice(0,8).map(x=>x[1].replace(/\s*\(.*?\)/g,'')).join(', ')+'.');return}}
+ if(ws.length){const c=ff(ws,nums);if(c.length!==1){say(c.length?'Hay varias opciones: '+c.map(x=>x[1].trim()).join(', ')+'. ¿Cuál querés?':'No encontré ese campo. Los campos de esta medición son: '+calc.f.slice(0,8).map(x=>x[1].replace(/\s*\(.*?\)/g,'')).join(', ')+'.');return}k=c[0][0]}
  else if(k){}
  else if(od&&calc.f[ORD[od[1]]+(calc.seq?1:0)])k=calc.f[ORD[od[1]]+(calc.seq?1:0)][0];
  else if(sg){const i=calc.f.findIndex(x=>x[0]===lf),e=calc.f[i+1]||nxt();if(e)k=e[0]}
@@ -1087,11 +1037,11 @@ function fillD(t,nums){
  say(fmtN(v)+'. '+msg)}
 function read(){const x=resText();say(tab!=='med'||!calc?'No hay ninguna medición abierta.':x||'Todavía faltan datos para calcular.')}
 /* ---------- intérprete ---------- */
-const NAV=[[/redond/,'dar'],[/rectang/,'dre'],[/absorc|\ba\.?a\b/,'abs'],[/granul/,'gra'],[/resisten|mecanic/,'mec'],[/contrac/,'con'],[/rechazo|barbotina/,'rec'],[/atomiz/,'ata'],[/calcimetr|carbonato/,'cal'],[/humedad/,'hum']];
-function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<4000)return;LH=raw;LT=_n;setSt('thinking');$('vt').textContent=raw;const t=norm(raw),nums=(t.match(/\d+(?:#\d+)?/g)||[]).map(x=>x.replace('#','.'));
+const NAV=[[/redond/,'dar'],[/rectang/,'dre'],[/absorc|\ba\.?a\b/,'abs'],[/granul/,'gra'],[/resisten|mecanic/,'mec'],[/contrac/,'con'],[/rechazo|barbotina/,'rec'],[/atomiz/,'ata'],[/humedad/,'hum']];
+function handle(raw){setSt('thinking');$('vt').textContent=raw;const t=norm(raw),nums=(t.match(/\d+(?:#\d+)?/g)||[]).map(x=>x.replace('#','.'));
  if(pend){const p=pend;pend=null;if(/\b(si|dale|confirmo|ok|adelante|claro|seguro)\b/.test(t))p();else say('Cancelado.');return}
  if(/\b(terminar|termina|terminemos|chau|adios|desactivar|apagar|apaga|fin|basta)\b/.test(t)){say('Hasta luego.',off);return}
- if(tab==='med'&&calc&&!calc.duo&&/\breferencia\b/.test(t)){let rf=raw.replace(/^.*?referencia\s*/i,'').replace(/^(del producto|:)\s*/i,'').trim();if(!rf){say('¿Qué referencia anoto?');return}const L=REFS[calc.id]||[],cn=nz(rf).replace(/[^a-z0-9]/g,''),hit=L.find(o=>o.toLowerCase().replace(/[^a-z0-9]/g,'')===cn);if(hit)rf=hit;if(isCR(calc.id)){TB.forEach(r=>{r[2]=rf});upd();render();say('Referencia: '+rf+' en todas las piezas.');return}RFL=rf;refSync('refl',rf);upd();say('Referencia: '+rf+'.');return}
+ if(tab==='med'&&calc&&!calc.duo&&/\breferencia\b/.test(t)){let rf=raw.replace(/^.*?referencia\s*/i,'').replace(/^(del producto|:)\s*/i,'').trim();if(!rf){say('¿Qué referencia anoto?');return}const L=REFS[calc.id]||[],cn=nz(rf).replace(/[^a-z0-9]/g,''),hit=L.find(o=>o.toLowerCase().replace(/[^a-z0-9]/g,'')===cn);if(hit)rf=hit;RFL=rf;refSync('refl',rf);upd();say('Referencia: '+rf+'.');return}
  if(tab==='med'&&calc&&calc.duo&&/\breferencia\b/.test(t)){let rf=raw.replace(/^.*?referencia\s*/i,'').replace(/^(del producto|del cuadro \d+|:)\s*/i,'').trim();if(!rf){say('¿Qué referencia anoto en el cuadro '+(CB+1)+'?');return}{const cn=nz(rf).replace(/[^a-z0-9]/g,''),hit=REFS.mec.find(o=>o.toLowerCase().replace(/[^a-z0-9]/g,'')===cn);if(hit)rf=hit}REF[CB]=rf;refSync('rf'+CB,rf);duUpd();say('Referencia del cuadro '+(CB+1)+': '+rf+'.');return}
  if(tab==='med'&&calc&&calc.duo&&nums.length===1&&/\b(cuadro|bloque)\s+\d\b/.test(t)&&!/altura|fuerza|resisten|mecanic|\br\b|mpa|rmec|pieza/.test(t)){if(+nums[0]<1||+nums[0]>4){say('Los cuadros van de 1 a 4.');return}CB=+nums[0]-1;const n=dnext();say('Cuadro '+nums[0]+'.'+(n?' '+DC[n[1]]+', pieza '+(n[2]+1)+'.':' Ya está completo.'));return}
  if(!nums.length&&UN.length&&/\b(no|mal|error|me equivoque|corregi)\b/.test(t)){UN.pop()();say('Anulado. Decime de nuevo el dato.');return}
@@ -1117,7 +1067,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<4000)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v94';
+const APPV='v95';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1295,7 +1245,7 @@ const dataCard=()=>{const c=bkCfg(),l=bkList(),stale=!c.lastExp||Date.now()-c.la
  +'<label class="f" style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px">Copia automática<input type="checkbox" '+(c.auto?'checked':'')+' onchange="bkToggle(this.checked)" style="width:auto;margin:0;transform:scale(1.4)"></label>'
  +'<p class="f" style="margin:0 0 4px">Última copia automática: <b>'+bkWhen(c.lastAuto||(l[0]&&l[0].t))+'</b></p>'
  +'<p class="f" style="margin:0 0 10px;'+(stale&&bkHas()?'color:#dc2626;font-weight:600':'')+'">Última copia exportada fuera del teléfono: <b>'+bkWhen(c.lastExp)+'</b>'+(stale&&bkHas()?' — conviene exportar una ahora':'')+'</p>'
- +'<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="b" onclick="bkExp()">Exportar copia</button><button class="g" onclick="bkSnapNow()">Crear copia ahora</button><label class="lbtn">Importar copia<input type="file" accept=".json,application/json" onchange="bkImp(this)"></label><button class="g" onclick="csvExp()">Historial (CSV)</button><button class="g" onclick="vhelp()">Ayuda de voz</button></div>'
+ +'<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="b" onclick="bkExp()">Exportar copia</button><button class="g" onclick="bkSnapNow()">Crear copia ahora</button><label class="lbtn">Importar copia<input type="file" accept=".json,application/json" onchange="bkImp(this)"></label><button class="g" onclick="csvExp()">Historial (CSV)</button></div>'
  +snaps+(window.otaUI?window.otaUI():'')+'<p class="f" style="margin:10px 0 0">Versión '+APPV+(window.__ota?' (actualizada desde GitHub)':'')+'</p></div>'};
 const _his=hisHTML;hisHTML=function(){const h=_his();if(HSEL)return h;const i=h.indexOf('<!--HSB-->'),sb='<div class="hsb"><span class="hsi">'+IS('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>')+'</span><input id="hq" type="search" aria-label="Buscar en el historial" placeholder="Buscar referencia o resultado" value="'+esc(HQ)+'" oninput="HQ=this.value;hq()"><button class="hjb" aria-label="Ir a un día" onclick="const i=document.getElementById(\'hd\');try{i.showPicker()}catch(e){i.focus();i.click()}">'+IS('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')+'</button><input id="hd" type="date" tabindex="-1" aria-hidden="true" max="'+todayK()+'" onchange="hisJump(this.value)" style="position:absolute;right:0;bottom:0;opacity:0;width:1px;height:1px;pointer-events:none;margin:0;padding:0;border:0"></div><div id="hres"></div>';
  return (i<0?sb+'<div id="hlist">'+h+'</div>':h.slice(0,i)+sb+'<div id="hlist">'+h.slice(i)+'</div>')+dataCard()};
@@ -1353,12 +1303,6 @@ window.trend=()=>{const all=trendPts();if(!all.length){toast('Todavía no hay re
  const paint=()=>{o.querySelector('#trr').innerHTML=['all','none'].map(a=>'<button data-a="'+a+'" style="min-height:0;padding:6px 12px;border-radius:999px;font-size:13px;border:1px dashed var(--bd);background:transparent;color:var(--mu)">'+(a==='all'?'Todas':'Ninguna')+'</button>').join('')+refs.map((r,i)=>{const on=sel.has(r),c=TCOL[i%TCOL.length];return '<button data-i="'+i+'" style="min-height:0;padding:6px 12px;border-radius:999px;font-size:13px;border:1px solid '+(on?c:'var(--bd)')+';background:'+(on?c:'var(--sf)')+';color:'+(on?'#fff':'var(--tx)')+'">'+esc(r||'Sin referencia')+' ('+cnt[r]+')</button>'}).join('')};
  const draw=()=>{const rs=refs.filter(r=>sel.has(r)),c=o.querySelector('#trc');if(!rs.length){c.innerHTML='<p class="f" style="margin:14px 0">Elegí al menos una referencia.</p>';return}c.innerHTML=met==='c'?cmpHTML(rs):rs.length===1?trendSVG(trendModel(rs,met)):trendMulti(rs,refs,met)};
  paint();o.querySelector('#trr').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='all')sel=new Set(refs);else if(b.dataset.a==='none')sel=new Set();else{const r=refs[+b.dataset.i];sel.has(r)?sel.delete(r):sel.add(r)}paint();draw()};const tm=o.querySelector('#trm');if(tm)tm.onchange=e=>{met=e.target.value;draw()};draw()};
-/* ---- ayuda de voz ---- */
-window.vhelp=()=>{const t=tab==='med'&&calc?(calc.duo?'rm':calc.tbl?'tb':'st'):tab==='cal'?'cal':'gen',L=a=>'<ul style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
- const G=['«abrí granulometría» (o cualquier medición) · «calendario» · «historial»','«decime el resultado» · «listo» · «explicame la fórmula» · «guardá»','«no» o «volvé al anterior» para anular el último dato','«limpiá todo» (pide confirmación) · «terminar»'];
- const sp={st:['Decí solo el número: «28,8». Te pide el siguiente dato.','«primer dato 28,8» · «cambialo a 5» · «poné diez más» · «borrá ese valor»'],tb:['Decí un número por vez: «100,5». Va completando hacia abajo.','«pieza 3 final 98,2» para ir a una fila · «final» o «inicial» para cambiar de columna'],rm:['Un número por vez: altura, fuerza y R mec van en orden.','«cuadro 2» · «altura 9,46» · «fuerza 142,37» · «R mec 45»','«referencia» y el nombre, para anotar el producto del cuadro'],cal:['«¿qué tareas tengo hoy?» · «tareas del jueves»'],gen:[]}[t]||[];
- sheet('<b>¿Qué puedo decir?</b><p class="f" style="margin:4px 0 0">Tocá el micrófono para empezar y hablá después del pitido.</p>'+(sp.length?'<b style="font-size:14px;display:block;margin-top:10px">En esta pantalla</b>'+L(sp):'')+'<b style="font-size:14px;display:block;margin-top:10px">En cualquier pantalla</b>'+L(G)+'<div class="row" style="margin-top:12px"><span></span><button class="b" onclick="this.closest(\'.sheet\').remove()">Entendido</button></div>'+(window.__VL&&window.__VL.length?'<details style="margin-top:10px"><summary class="f">Registro de voz (para diagnóstico)</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:170px;overflow:auto;margin:6px 0 0">'+esc(window.__VL.slice(-40).join('\n'))+'</pre></details>':''))};
-{const vp=document.getElementById('vp');if(vp){const b=document.createElement('button');b.id='vh';b.textContent='?';b.setAttribute('aria-label','Qué puedo decir');b.onclick=vhelp;vp.appendChild(b)}}
 /* ERR63: menos errores al cargar (validación, deshacer, borrador) */
 const VALRULES={
  dar:{m:[1,2000,'masa'],d:[5,500,'diámetro'],h1:[1,100,'altura'],h2:[1,100,'altura'],h3:[1,100,'altura'],h4:[1,100,'altura'],H:[0,30,'humedad'],P:[0,1000,'presión']},
@@ -1458,7 +1402,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=94,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=95,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
