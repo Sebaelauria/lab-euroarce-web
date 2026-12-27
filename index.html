@@ -544,7 +544,8 @@ html.native:not([data-skin=pop]) nav,html.native[data-skin=pop] nav{margin-botto
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 
 /* MH70: el recuadro de Mediciones igual al de Calendario e Historial */
-.home-screen .mh{padding:21px 20px!important;min-height:0!important;border-radius:26px!important;margin:0 0 18px!important}
+main#m.home-screen{padding-left:16px!important;padding-right:16px!important}
+.home-screen .mh{padding:21px 20px!important;min-height:0!important;border-radius:24px!important;margin:0 0 18px!important}
 .home-screen .mh h1{font-size:29px!important}
 @media(max-width:380px){.home-screen .mh{padding:18px 15px!important}.home-screen .mh h1{font-size:25px!important}}
 </style><script>
@@ -1058,7 +1059,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<1500)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v70';
+const APPV='v71';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1399,7 +1400,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=70,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=71,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
