@@ -556,7 +556,7 @@ main#m.home-screen{padding-left:16px!important;padding-right:16px!important}
  class NativeSR{constructor(){this.lang='es-AR';this.onresult=this.onerror=this.onend=this.onstart=null;this._id=0;this._on=false;this._dirty=false;this._lm='';this._lt=0}
   async start(){if(this._on)return;const id=++this._id;this._on=true;this._done=false;vl('mic: inicia #'+id);
    try{if(this._dirty){this._dirty=false;try{await Promise.race([P.stop(),new Promise(r=>setTimeout(r,500))])}catch(e){}await new Promise(r=>setTimeout(r,120));if(id!==this._id)return}
-    try{const l=await Promise.race([P.isListening(),new Promise(r=>setTimeout(()=>r(null),400))]);if(l&&l.listening){vl('mic: habia una sesion abierta, la cierro');await Promise.race([P.stop(),new Promise(r=>setTimeout(r,500))])}}catch(e){}
+    try{const l=await Promise.race([P.isListening(),new Promise(r=>setTimeout(()=>r(null),400))]);if(l&&l.listening){vl('mic: habia una sesion abierta, la cierro');await window.__micOff()}}catch(e){}
     {const gap=450-(Date.now()-(this._endT||0));if(gap>0)await new Promise(r=>setTimeout(r,gap));if(id!==this._id)return}
     if(!window.__micOK){const p=await P.requestPermissions();if(id!==this._id)return;if(p.speechRecognition!=='granted'){this.onerror&&this.onerror({error:'not-allowed'});return}window.__micOK=true}
     this.onstart&&this.onstart();
@@ -576,6 +576,9 @@ main#m.home-screen{padding-left:16px!important;padding-right:16px!important}
   stop(){try{P.stop()}catch(e){}}
   abort(){if(this._done){this._done=false;this._id++;this._on=false;return}if(this._on)this._dirty=true;this._id++;this._on=false;try{P.stop()}catch(e){}}}
  window.SpeechRecognition=NativeSR;
+ window.__micOff=async()=>{try{await Promise.race([P.stop(),new Promise(r=>setTimeout(r,500))])}catch(e){}
+  for(let i=0;i<8;i++){try{const l=await P.isListening();if(!l||!l.listening)break}catch(e){break}
+   await new Promise(r=>setTimeout(r,100))}vl('mic: apagado y verificado')};
  /* Voz hablada: el WebView de Android no trae speechSynthesis; se usa el motor de voz del teléfono */
  if(T){let tk=0,cur=null;const LG=['es-AR','es-MX','es-US','es-ES',null];
   const talk=async(text,rate)=>{for(const l of LG){try{const o={text:text,rate:rate||1,pitch:1,volume:1,category:'ambient'};if(l)o.lang=l;const r=await Promise.race([T.speak(o).then(()=>1),new Promise(r=>setTimeout(()=>r(2),6000+text.length*300))]);if(r===2){vl('voz: timeout, sigo igual');try{T.stop()}catch(e){}}return true}catch(e){if(!/lang|support|missing/i.test(String(e&&e.message||e)))return false}}return false};
@@ -936,7 +939,8 @@ function fail(t){on=false;stopRec();try{TTS&&TTS.cancel()}catch(e){}fab.classLis
 function say(t,then){last=t;$('vr').textContent=t;if(!TTS){then?then():listen();return}
  stopRec();if(TTS.silentCancel)TTS.silentCancel();else TTS.cancel();setSt('speaking');const sid=++SAYID,u=new SpeechSynthesisUtterance(t),V=TTS.getVoices();
  const v=V.find(x=>/^es[-_](AR|US|MX)/i.test(x.lang))||V.find(x=>/^es/i.test(x.lang));u.lang=v?v.lang:'es-AR';if(v)u.voice=v;u.rate=1.1;
- u.onend=u.onerror=()=>{if(sid!==SAYID)return;if(st==='speaking'&&on){setSt('listening');then?then():setTimeout(listen,700)}};TTS.speak(u)}
+ u.onend=u.onerror=()=>{if(sid!==SAYID)return;if(st==='speaking'&&on){setSt('listening');then?then():setTimeout(listen,700)}};
+ const go=()=>{if(sid===SAYID)TTS.speak(u)};if(window.__micOff)__micOff().then(go,go);else go()}
 let bp=false,ac=null;
 function beep(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.06;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.08)}catch(e){}}
 function mk(){rec=new SR();rec.lang='es-AR';rec.interimResults=true;rec.continuous=false;
@@ -1085,7 +1089,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<4000)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v90';
+const APPV='v91';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1426,7 +1430,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=90,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=91,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
