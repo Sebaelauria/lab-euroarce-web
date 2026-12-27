@@ -579,7 +579,7 @@ main#m.home-screen{padding-left:16px!important;padding-right:16px!important}
 <div id="brand"><div><b>Lab Euroarce</b><small>CERÁMICA</small></div><span id="brandsub"></span></div><main id="m"></main>
 <nav><button id="t-med" onclick="go('med')"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v6L5.5 18a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3l-5-8.5v-6"/><path d="M8 15h8"/></svg></span>Mediciones</button><button id="t-cal" onclick="go('cal')"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>Calendario</button><button id="t-his" onclick="go('his')"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.5l3 1.8"/></svg></span>Historial</button></nav>
 <script>
-const SH={M:['Mañana','var(--M)'],T:['Tarde','var(--T)'],N:['Noche','var(--N)'],L:['Libre','var(--L)'],P:['Partida','var(--P,#db2777)']};
+const SH={M:['Mañana','var(--M)'],T:['Tarde','var(--T)'],N:['Noche','var(--N)'],L:['Libre','var(--L)'],P:['Partida','var(--P,#db2777)'],V:['Vacaciones','var(--V,#7c3aed)']};
 const IS=p=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
 const ICONS={dar:IS('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>'),dre:IS('<rect x="3.5" y="6.5" width="17" height="11" rx="2"/><path d="M3.5 10.5h17"/>'),abs:IS('<path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/>'),gra:IS('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/>'),mec:IS('<path d="M3 15h18"/><path d="M7 15v3.5M17 15v3.5"/><path d="M12 3.5v8m0 0-3-3m3 3 3-3"/>'),con:IS('<path d="M3 12h7M21 12h-7"/><path d="M7 9l3 3-3 3M17 9l-3 3 3 3"/>'),rec:IS('<path d="M9.5 3.5h5M10.5 3.5v6L5.5 18a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3l-5-8.5v-6"/><path d="M8 15h8"/>'),ata:IS('<path d="M7 17.5a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 8.5a4.2 4.2 0 0 1 .5 9H7z"/><path d="M9 21v-1.5M13 21v-1.5M17 21v-1.5"/>'),cal:IS('<path d="M7 21V9.5a5 5 0 0 1 10 0V21"/><path d="M5 21h14"/><circle cx="10.5" cy="16" r="1"/><circle cx="13.8" cy="13" r="1"/><circle cx="13.5" cy="18" r=".8"/>'),hum:IS('<path d="M9 5s4 4.2 4 7a4 4 0 0 1-8 0c0-2.8 4-7 4-7z"/><path d="M17 11s2.5 2.6 2.5 4.3a2.5 2.5 0 0 1-5 0c0-1.7 2.5-4.3 2.5-4.3z"/>'),mic:IS('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>')};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));var RFL='';
@@ -632,18 +632,22 @@ function calHTML(){
  for(let i=0;i<first;i++)g+='<div class="d e"></div>';
  let wk=0,lb=0;const tdK=tk(),tdSc=((S.days[tdK]||{}).s)||(S.sh||{})[tdK];
  for(let d=1;d<=n;d++){const k=key(y,mo,d),s=S.days[k],sc=(s&&s.s)||(S.sh||{})[k],isT=td.getFullYear()==y&&td.getMonth()==mo&&td.getDate()==d;
-  if(sc==='L')lb++;else if(sc)wk++;
+  if(sc==='L')lb++;else if(sc&&sc!=='V')wk++;
   g+=`<button class="d${isT?' today':''}${sc?' has':''}${k===SD?' sel':''}" style="${sc?'--sc:'+SH[sc][1]:''}" onclick="editDay('${k}')" aria-label="${d}${sc?', '+SH[sc][0]:''}${s&&s.note?', con nota':''}"><b>${d}</b><span class="ev">${sc?SH[sc][0]:''}</span>${s&&s.note?'<i class="nt" aria-hidden="true"></i>':''}</button>`}
+ const vacUsed=(()=>{const m={};for(const k in (S.sh||{}))m[k]=S.sh[k];for(const k in S.days){const c=S.days[k]&&S.days[k].s;if(c)m[k]=c}return Object.keys(m).filter(k=>k.startsWith(y+'-')&&m[k]==='V').length})();
+ const vacLeft=25-vacUsed;
  const chev=dir=>IS(dir<0?'<path d="M15 6l-6 6 6 6"/>':'<path d="M9 6l6 6-6 6"/>');
  return `<div class="mh"><div><h1><span class="pulse"></span>Calendario</h1></div>${skb()}</div>
  <div class="hst"><span><b>${wk}</b>días de turno</span><span><b>${lb}</b>libres</span><span><b class="cst">${tdSc?SH[tdSc][0]:'—'}</b>hoy</span></div>
+ <div style="background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:11px 12px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:14px">🏖 Vacaciones ${y}</b><span style="font:600 12px system-ui;color:${vacLeft<0?'#dc2626':'var(--mu)'}">${vacLeft<0?'⚠ te pasaste por '+(-vacLeft):'te quedan <b style="color:#7c3aed;font-size:15px">'+vacLeft+'</b> de 25'} · usados ${vacUsed}</span></div><div style="height:7px;border-radius:99px;background:var(--bd);margin-top:8px;overflow:hidden"><div style="height:100%;width:${Math.min(100,vacUsed/25*100)}%;border-radius:99px;background:${vacLeft<0?'#dc2626':'#7c3aed'}"></div></div></div>
  <section class="cbox"><div class="cnav"><button onclick="mv(-1)" aria-label="Mes anterior">${chev(-1)}</button><div><small>${y}</small><b>${new Date(y,mo,1).toLocaleDateString('es',{month:'long'})}</b></div><button onclick="mv(1)" aria-label="Mes siguiente">${chev(1)}</button></div><div class="grid">${g}</div>
  <div class="leg">${Object.values(SH).map(v=>`<span style="--sc:${v[1]}"><i class="dot"></i>${v[0]}</span>`).join('')}</div></section>
  ${taskCard()}${alCard()}${myAlCard()}${typeof wgCard==='function'?wgCard():''}<section class="card csec"><div class="csh"><i>${IS('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')}</i><div><b>Sincronizar con Shifter</b><small>Importá tus turnos desde un archivo .ics</small></div></div><p class="f" style="margin:10px 0 12px">En Shifter exportá tu calendario como archivo .ics y cargalo acá. Los turnos aparecen como eventos en cada día.</p><div class="row"><label class="cimp">${IS('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')}Importar .ics<input type="file" id="ics" accept=".ics,text/calendar" onchange="imp(this)"></label><button class="g" onclick="S.ev={};S.sh={};S.hr={};MSG='';save();render()">Borrar importados</button></div>${MSG?`<p class="hmsg">${MSG}</p>`:''}</section>`}
 function mv(i){cur=new Date(cur.getFullYear(),cur.getMonth()+i,1);render()}
 function shiftOf(s,h){const t=s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  if(/partid|split/.test(t))return'P';
- if(/libre|descanso|off|franco|vacac|rest/.test(t))return'L';
+ if(/vacac|holiday/.test(t))return'V';
+ if(/libre|descanso|off|franco|rest/.test(t))return'L';
  if(/noche|night|nocturn|\bn\b/.test(t))return'N';
  if(/tarde|afternoon|vespert|\bt\b/.test(t))return'T';
  if(/manana|morning|matutin|early|\bm\b/.test(t))return'M';
@@ -1059,7 +1063,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<1500)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v71';
+const APPV='v72';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1400,7 +1404,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=71,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=72,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
