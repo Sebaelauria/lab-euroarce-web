@@ -642,8 +642,19 @@ function calHTML(){
  <div style="background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:11px 12px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:14px">🏖 Vacaciones ${y}</b><span style="font:600 12px system-ui;color:${vacLeft<0?'#dc2626':'var(--mu)'}">${vacLeft<0?'⚠ te pasaste por '+(-vacLeft):'te quedan <b style="color:#7c3aed;font-size:15px">'+vacLeft+'</b> de 25'} · usados ${vacUsed}</span></div><div style="height:7px;border-radius:99px;background:var(--bd);margin-top:8px;overflow:hidden"><div style="height:100%;width:${Math.min(100,vacUsed/25*100)}%;border-radius:99px;background:${vacLeft<0?'#dc2626':'#7c3aed'}"></div></div></div>
  <section class="cbox"><div class="cnav"><button onclick="mv(-1)" aria-label="Mes anterior">${chev(-1)}</button><div><small>${y}</small><b>${new Date(y,mo,1).toLocaleDateString('es',{month:'long'})}</b></div><button onclick="mv(1)" aria-label="Mes siguiente">${chev(1)}</button></div><div class="grid">${g}</div>
  <div class="leg">${Object.values(SH).map(v=>`<span style="--sc:${v[1]}"><i class="dot"></i>${v[0]}</span>`).join('')}</div></section>
- ${taskCard()}${alCard()}${myAlCard()}${typeof wgCard==='function'?wgCard():''}<section class="card csec"><div class="csh"><i>${IS('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')}</i><div><b>Sincronizar con Shifter</b><small>Importá tus turnos desde un archivo .ics</small></div></div><p class="f" style="margin:10px 0 12px">En Shifter exportá tu calendario como archivo .ics y cargalo acá. Los turnos aparecen como eventos en cada día.</p><div class="row"><label class="cimp">${IS('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')}Importar .ics<input type="file" id="ics" accept=".ics,text/calendar" onchange="imp(this)"></label><button class="g" onclick="S.ev={};S.sh={};S.hr={};MSG='';save();render()">Borrar importados</button></div>${MSG?`<p class="hmsg">${MSG}</p>`:''}</section>`}
+ <div style="text-align:right;margin:-6px 2px 10px"><button onclick="shareCal()" style="background:none;border:none;color:var(--mu);font:600 12px system-ui;padding:4px 2px;cursor:pointer">Enviar calendario a Lokito ↗</button></div>${taskCard()}${alCard()}${myAlCard()}${typeof wgCard==='function'?wgCard():''}<section class="card csec"><div class="csh"><i>${IS('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')}</i><div><b>Sincronizar con Shifter</b><small>Importá tus turnos desde un archivo .ics</small></div></div><p class="f" style="margin:10px 0 12px">En Shifter exportá tu calendario como archivo .ics y cargalo acá. Los turnos aparecen como eventos en cada día.</p><div class="row"><label class="cimp">${IS('<path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')}Importar .ics<input type="file" id="ics" accept=".ics,text/calendar" onchange="imp(this)"></label><button class="g" onclick="S.ev={};S.sh={};S.hr={};MSG='';save();render()">Borrar importados</button></div>${MSG?`<p class="hmsg">${MSG}</p>`:''}</section>`}
 function mv(i){cur=new Date(cur.getFullYear(),cur.getMonth()+i,1);render()}
+function shareCal(){const m={};for(const k in (S.sh||{}))m[k]=S.sh[k];for(const k in S.days){const c=S.days[k]&&S.days[k].s;if(c)m[k]=c}
+ const t=new Date();t.setHours(0,0,0,0);const lines=[];let run=null;
+ const flush=()=>{if(run)lines.push((run.a===run.b?run.a:run.a+' a '+run.b)+': '+SH[run.c][0]);run=null};
+ for(let i=0;i<180;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),k=key(d.getFullYear(),d.getMonth(),d.getDate()),c=m[k];
+  if(c&&run&&run.c===c)run.b=k;else{flush();if(c)run={a:k,b:k,c}}}
+ flush();
+ const vac=y=>Object.keys(m).filter(k=>k.startsWith(y+'-')&&m[k]==='V').length;
+ const txt='📅 Mi calendario de turnos (Lab Euroarce)\nActualizado: '+t.toLocaleDateString('es')+'\n'+(lines.length?lines.join('\n'):'Sin turnos cargados en los próximos 6 meses.')+'\n🏖 Vacaciones '+t.getFullYear()+': usados '+vac(t.getFullYear())+' de 25 · '+(t.getFullYear()+1)+': usados '+vac(t.getFullYear()+1)+' de 25';
+ if(navigator.share)navigator.share({title:'Calendario Lab Euroarce',text:txt}).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Calendario copiado: pegáselo a Lokito')).catch(()=>toast('No pude copiar el calendario'));
+ else toast('No pude compartir el calendario')}
 function shiftOf(s,h){const t=s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  if(/partid|split/.test(t))return'P';
  if(/vacac|holiday/.test(t))return'V';
@@ -1063,7 +1074,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<1500)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v72';
+const APPV='v73';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1404,7 +1415,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=72,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=73,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
