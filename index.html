@@ -553,21 +553,37 @@ main#m.home-screen{padding-left:16px!important;padding-right:16px!important}
 (()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;const P=C.Plugins.SpeechRecognition,T=C.Plugins.TextToSpeech,A=C.Plugins.App;
  const pick=a=>a&&a.length?(a.find(x=>/\d/.test(x))||a[0]):'';
  const vl=m=>{const L=(window.__VL=window.__VL||[]);L.push((Date.now()%100000)+' '+m);if(L.length>80)L.shift()};window.__vlog=vl;
- class NativeSR{constructor(){this.lang='es-AR';this.onresult=this.onerror=this.onend=this.onstart=null;this._id=0;this._on=false;this._dirty=false;this._lm='';this._lt=0}
-  async start(){if(this._on)return;const id=++this._id;this._on=true;vl('mic: inicia #'+id);
-   try{if(this._dirty){this._dirty=false;try{await Promise.race([P.stop(),new Promise(r=>setTimeout(r,500))])}catch(e){}await new Promise(r=>setTimeout(r,120));if(id!==this._id)return}
-    const p=await P.requestPermissions();if(id!==this._id)return;if(p.speechRecognition!=='granted'){this.onerror&&this.onerror({error:'not-allowed'});return}
-    this.onstart&&this.onstart();const r=await P.start({language:this.lang||'es-AR',maxResults:5,prompt:'',partialResults:false,popup:false}),m=pick(r&&r.matches);
-    if(id!==this._id){vl('mic: #'+id+' viejo, descartado');return}
-    if(m&&this.onresult){const now=Date.now();if(m===this._lm&&now-this._lt<2000)vl('mic: resultado repetido, ignorado');else{this._lm=m;this._lt=now;vl('mic: oyó "'+m+'"');const it=[{transcript:m,confidence:1}];it.isFinal=true;this.onresult({resultIndex:0,results:[it]})}}}
-   catch(e){if(id!==this._id)return;const t=String(e&&e.message||e);vl('mic: error '+t.slice(0,60));if(/network|server/i.test(t))this.onerror&&this.onerror({error:'network'});else if(/permission|denied/i.test(t))this.onerror&&this.onerror({error:'not-allowed'})}
-   finally{if(id===this._id){this._on=false;vl('mic: termina #'+id);this.onend&&this.onend()}}}
-  stop(){try{const q=P.stop();q&&q.catch&&q.catch(()=>{})}catch(e){}}
-  abort(){if(this._on)this._dirty=true;this._id++;this._on=false;try{const q=P.stop();q&&q.catch&&q.catch(()=>{})}catch(e){}}}
+ /* Una sola sesion de microfono en todo el sistema: las sesiones se encolan
+    en una cadena global y nunca hay dos P.start() vivos a la vez. */
+ let micChain=Promise.resolve(),micGen=0,micEver=false,micLM='',micLT=0;
+ const micStop=async()=>{try{await Promise.race([P.stop(),new Promise(r=>setTimeout(r,600))])}catch(e){}};
+ class NativeSR{constructor(){this.lang='es-AR';this.onresult=this.onerror=this.onend=this.onstart=null;this._id=0;this._on=false}
+  start(){if(this._on)return;const id=++this._id,g=++micGen;this._on=true;vl('mic: pide sesion #'+g);
+   const run=async()=>{
+    try{if(g!==micGen){vl('mic: sesion #'+g+' cancelada antes de abrir');return}
+     if(micEver){await micStop();await new Promise(r=>setTimeout(r,250));if(g!==micGen)return}
+     const p=await P.requestPermissions();if(g!==micGen)return;
+     if(p.speechRecognition!=='granted'){this.onerror&&this.onerror({error:'not-allowed'});return}
+     micEver=true;this.onstart&&this.onstart();vl('mic: abre #'+g);
+     const r=await Promise.race([P.start({language:this.lang||'es-AR',maxResults:5,prompt:'',partialResults:false,popup:false}),
+       new Promise(r=>setTimeout(()=>r({__timeout:1}),15000))]);
+     if(r&&r.__timeout){vl('mic: #'+g+' sin respuesta en 15s, cierro');await micStop();return}
+     if(g!==micGen){vl('mic: #'+g+' viejo, descartado');return}
+     const m=pick(r&&r.matches);
+     if(m&&this.onresult){const now=Date.now();
+      if(m===micLM&&now-micLT<4000)vl('mic: resultado repetido, ignorado');
+      else{micLM=m;micLT=now;vl('mic: oyo "'+m+'"');const it=[{transcript:m,confidence:1}];it.isFinal=true;this.onresult({resultIndex:0,results:[it]})}}}
+    catch(e){if(g!==micGen)return;const t=String(e&&e.message||e);vl('mic: error '+t.slice(0,60));
+     if(/network|server/i.test(t))this.onerror&&this.onerror({error:'network'});
+     else if(/permission|denied/i.test(t))this.onerror&&this.onerror({error:'not-allowed'})}
+    finally{if(id===this._id)this._on=false;vl('mic: cierra #'+g);if(g===micGen)this.onend&&this.onend()}};
+   micChain=micChain.then(run,run);return micChain}
+  stop(){micGen++;try{const q=P.stop();q&&q.catch&&q.catch(()=>{})}catch(e){}}
+  abort(){micGen++;this._id++;this._on=false;try{const q=P.stop();q&&q.catch&&q.catch(()=>{})}catch(e){}}}
  window.SpeechRecognition=NativeSR;
  /* Voz hablada: el WebView de Android no trae speechSynthesis; se usa el motor de voz del teléfono */
  if(T){let tk=0,cur=null;const LG=['es-AR','es-MX','es-US','es-ES',null];
-  const talk=async(text,rate)=>{for(const l of LG){try{const o={text:text,rate:rate||1,pitch:1,volume:1,category:'ambient'};if(l)o.lang=l;const r=await Promise.race([T.speak(o).then(()=>1),new Promise(r=>setTimeout(()=>r(2),4000+text.length*200))]);if(r===2){vl('voz: timeout, sigo igual');try{T.stop()}catch(e){}}return true}catch(e){if(!/lang|support|missing/i.test(String(e&&e.message||e)))return false}}return false};
+  const talk=async(text,rate)=>{for(const l of LG){try{const o={text:text,rate:rate||1,pitch:1,volume:1,category:'ambient'};if(l)o.lang=l;const r=await Promise.race([T.speak(o).then(()=>1),new Promise(r=>setTimeout(()=>r(2),6000+text.length*300))]);if(r===2){vl('voz: timeout, sigo igual');try{T.stop()}catch(e){}}return true}catch(e){if(!/lang|support|missing/i.test(String(e&&e.message||e)))return false}}return false};
   window.SpeechSynthesisUtterance=class{constructor(t){this.text=t;this.lang='es-AR';this.rate=1;this.voice=null;this.onend=this.onerror=null}};
   window.speechSynthesis={getVoices:()=>[],
    silentCancel(){cur=null;tk++;try{T.stop()}catch(e){}},
@@ -920,13 +936,13 @@ const fab=document.createElement('button');fab.id='vf';fab.innerHTML='<span>'+IC
 const pn=document.createElement('div');pn.id='vp';pn.innerHTML='<div id="vo"></div><div id="vs"></div><div id="vt"></div><div id="vr"></div><button id="vx">Terminar</button>';
 document.querySelector('nav').appendChild(fab);document.body.insertBefore(pn,document.querySelector('nav'));
 function setSt(s,m){st=s;pn.className='v-'+s;$('vs').textContent=m||({listening:'Escuchando…',thinking:'Procesando…',speaking:'Respondiendo (tocá el círculo para interrumpir)',idle:'Asistente apagado'})[s]}
-function stopRec(){try{rec&&rec.abort()}catch(e){}}
+function stopRec(){if(rec)rec._active=false;try{rec&&rec.abort()}catch(e){}}
 function off(){clearTimeout(lT);on=false;stopRec();try{TTS&&TTS.cancel()}catch(e){}try{wl&&wl.release()}catch(e){}wl=null;pn.style.display='none';fab.classList.remove('on');setSt('idle')}
 function fail(t){clearTimeout(lT);on=false;stopRec();try{TTS&&TTS.cancel()}catch(e){}fab.classList.remove('on');setSt('idle');$('vr').textContent=t;$('vt').textContent='';$('vx').textContent='Cerrar'}
 function say(t,then){clearTimeout(lT);last=t;$('vr').textContent=t;if(!TTS){then?then():listen();return}
  stopRec();if(TTS.silentCancel)TTS.silentCancel();else TTS.cancel();setSt('speaking');const sid=++SAYID,u=new SpeechSynthesisUtterance(t),V=TTS.getVoices();
  const v=V.find(x=>/^es[-_](AR|US|MX)/i.test(x.lang))||V.find(x=>/^es/i.test(x.lang));u.lang=v?v.lang:'es-AR';if(v)u.voice=v;u.rate=1.1;
- let fin=false;const doneSay=()=>{if(fin||sid!==SAYID)return;fin=true;if(st==='speaking'&&on){bp=true;setSt('listening');then?then():scheduleListen(450)}};u.onend=u.onerror=doneSay;setTimeout(doneSay,5000+t.length*260);setTimeout(()=>{if(!fin&&sid===SAYID)try{TTS.speak(u)}catch(e){doneSay()}},250)}
+ let fin=false;const doneSay=()=>{if(fin||sid!==SAYID)return;fin=true;if(st==='speaking'&&on){bp=true;setSt('listening');then?then():scheduleListen(450)}};u.onend=u.onerror=doneSay;setTimeout(doneSay,8000+t.length*350);setTimeout(()=>{if(!fin&&sid===SAYID)try{TTS.speak(u)}catch(e){doneSay()}},250)}
 let bp=false,ac=null;
 function beep(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.06;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.08)}catch(e){}}
 function mk(){const r=new SR();rec=r;r.lang='es-AR';r.interimResults=true;r.continuous=false;
@@ -934,8 +950,8 @@ function mk(){const r=new SR();rec=r;r.lang='es-AR';r.interimResults=true;r.cont
  r.onerror=e=>{if(rec!==r)return;if(e.error==='not-allowed'||e.error==='service-not-allowed')fail('No tengo permiso para usar el micrófono. Habilitalo en los ajustes del navegador para este sitio.');else if(e.error==='network')fail('Sin conexión: el reconocimiento de voz de Android necesita internet.');else if(e.error==='audio-capture')fail('No encuentro un micrófono disponible.')};
  r.onstart=()=>{if(rec===r&&bp){bp=false;beep()}};
  r.onend=()=>{r._active=false;if(rec===r&&on&&st==='listening')scheduleListen(150)}}
-function listen(){if(!on)return;if(rec&&rec._active)return;setSt('listening');if(!rec)mk();const r=rec;r._got=false;r._active=true;const t0=r._t0=Date.now();try{r.start()}catch(e){r._active=false;rec=null;scheduleListen(300);return}setTimeout(()=>{if(on&&st==='listening'&&rec===r&&r._t0===t0&&!r._got&&r._active){window.__vlog&&__vlog('mic: sin resultado en 12s, reinicio');r._active=false;stopRec();rec=null;scheduleListen(350)}},12000)}
-async function start(){if(!SR){pn.style.display='grid';fail('Este navegador no permite reconocimiento de voz. Abrí la app en Chrome para Android.');return}
+function listen(){if(!on)return;if(rec&&rec._active)return;setSt('listening');if(!rec)mk();const r=rec;r._got=false;r._active=true;const t0=r._t0=Date.now();try{r.start()}catch(e){r._active=false;rec=null;scheduleListen(300);return}setTimeout(()=>{if(on&&st==='listening'&&rec===r&&r._t0===t0&&!r._got&&r._active){window.__vlog&&__vlog('mic: sin resultado en 16s, reinicio');r._active=false;stopRec();scheduleListen(600)}},16000)}
+async function start(){if(on)return;if(!SR){pn.style.display='grid';fail('Este navegador no permite reconocimiento de voz. Abrí la app en Chrome para Android.');return}
  on=true;UN=[];pend=null;pn.style.display='grid';$('vx').textContent='Terminar';$('vt').textContent='';fab.classList.add('on');
  try{wl=await navigator.wakeLock.request('screen')}catch(e){}
  say('Hola, te escucho.')}
@@ -1046,7 +1062,7 @@ function fillD(t,nums){
 function read(){const x=resText();say(tab!=='med'||!calc?'No hay ninguna medición abierta.':x||'Todavía faltan datos para calcular.')}
 /* ---------- intérprete ---------- */
 const NAV=[[/redond/,'dar'],[/rectang/,'dre'],[/absorc|\ba\.?a\b/,'abs'],[/granul/,'gra'],[/resisten|mecanic/,'mec'],[/contrac/,'con'],[/rechazo|barbotina/,'rec'],[/atomiz/,'ata'],[/calcimetr|carbonato/,'cal'],[/humedad/,'hum']];
-function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<1500)return;LH=raw;LT=_n;setSt('thinking');$('vt').textContent=raw;const t=norm(raw),nums=(t.match(/\d+(?:#\d+)?/g)||[]).map(x=>x.replace('#','.'));
+function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<4000)return;LH=raw;LT=_n;setSt('thinking');$('vt').textContent=raw;const t=norm(raw),nums=(t.match(/\d+(?:#\d+)?/g)||[]).map(x=>x.replace('#','.'));
  if(pend){const p=pend;pend=null;if(/\b(si|dale|confirmo|ok|adelante|claro|seguro)\b/.test(t))p();else say('Cancelado.');return}
  if(/\b(terminar|termina|terminemos|chau|adios|desactivar|apagar|apaga|fin|basta)\b/.test(t)){say('Hasta luego.',off);return}
  if(tab==='med'&&calc&&!calc.duo&&/\breferencia\b/.test(t)){let rf=raw.replace(/^.*?referencia\s*/i,'').replace(/^(del producto|:)\s*/i,'').trim();if(!rf){say('¿Qué referencia anoto?');return}const L=REFS[calc.id]||[],cn=nz(rf).replace(/[^a-z0-9]/g,''),hit=L.find(o=>o.toLowerCase().replace(/[^a-z0-9]/g,'')===cn);if(hit)rf=hit;if(isCR(calc.id)){TB.forEach(r=>{r[2]=rf});upd();render();say('Referencia: '+rf+' en todas las piezas.');return}RFL=rf;refSync('refl',rf);upd();say('Referencia: '+rf+'.');return}
@@ -1075,7 +1091,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<1500)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v75';
+const APPV='v76';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1416,7 +1432,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=75,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=76,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
