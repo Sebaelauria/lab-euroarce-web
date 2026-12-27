@@ -576,6 +576,7 @@ main#m.home-screen{padding-left:16px!important;padding-right:16px!important}
   stop(){try{P.stop()}catch(e){}}
   abort(){this._done=false;if(this._on)this._dirty=true;this._id++;this._on=false;try{P.stop()}catch(e){}}}
  window.SpeechRecognition=NativeSR;
+ window.__micWarm=()=>{try{const q=P.start({language:'es-AR',maxResults:1,prompt:'',partialResults:false,popup:false});q&&q.catch&&q.catch(()=>{});vl('mic: calentamiento')}catch(e){}};
  /* Voz hablada: el WebView de Android no trae speechSynthesis; se usa el motor de voz del teléfono */
  if(T){let tk=0,cur=null;const LG=['es-AR','es-MX','es-US','es-ES',null];
   const talk=async(text,rate)=>{for(const l of LG){try{const o={text:text,rate:rate||1,pitch:1,volume:1,category:'ambient'};if(l)o.lang=l;const r=await Promise.race([T.speak(o).then(()=>1),new Promise(r=>setTimeout(()=>r(2),6000+text.length*300))]);if(r===2){vl('voz: timeout, sigo igual');try{T.stop()}catch(e){}}return true}catch(e){if(!/lang|support|missing/i.test(String(e&&e.message||e)))return false}}return false};
@@ -934,7 +935,7 @@ function stopRec(){try{rec&&rec.abort()}catch(e){}}
 function off(){on=false;stopRec();try{TTS&&TTS.cancel()}catch(e){}try{wl&&wl.release()}catch(e){}wl=null;pn.style.display='none';fab.classList.remove('on');setSt('idle')}
 function fail(t){on=false;stopRec();try{TTS&&TTS.cancel()}catch(e){}fab.classList.remove('on');setSt('idle');$('vr').textContent=t;$('vt').textContent='';$('vx').textContent='Cerrar'}
 function say(t,then){last=t;$('vr').textContent=t;if(!TTS){then?then():listen();return}
- stopRec();if(TTS.silentCancel)TTS.silentCancel();else TTS.cancel();setSt('speaking');const sid=++SAYID,u=new SpeechSynthesisUtterance(t),V=TTS.getVoices();
+ stopRec();if(window.__micWarm)__micWarm();if(TTS.silentCancel)TTS.silentCancel();else TTS.cancel();setSt('speaking');const sid=++SAYID,u=new SpeechSynthesisUtterance(t),V=TTS.getVoices();
  const v=V.find(x=>/^es[-_](AR|US|MX)/i.test(x.lang))||V.find(x=>/^es/i.test(x.lang));u.lang=v?v.lang:'es-AR';if(v)u.voice=v;u.rate=1.1;
  u.onend=u.onerror=()=>{if(sid!==SAYID)return;if(st==='speaking'&&on){setSt('listening');then?then():setTimeout(listen,700)}};TTS.speak(u)}
 let bp=false,ac=null;
@@ -1085,7 +1086,7 @@ function handle(raw){const _n=Date.now();if(raw===LH&&_n-LT<4000)return;LH=raw;L
 })();
 </script><script>
 (()=>{
-const APPV='v86';
+const APPV='v87';
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1426,7 +1427,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=86,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=87,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
