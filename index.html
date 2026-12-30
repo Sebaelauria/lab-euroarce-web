@@ -759,7 +759,7 @@ const R=x=>typeof x==='number'?{r:x,ex:[]}:x;
 function upd(){if(calc.duo)return duUpd();(S.dr=S.dr||{})[calc.id]=calc.tbl?{TB:TB,TC:TC}:Object.fromEntries(calc.f.map(f=>[f[0],document.getElementById('i-'+f[0]).value]));save();const o=R(calc.c(vals()));if(calc.tbl)rowsUpd();if(calc.id==='gra')return graUpd(o);document.getElementById('rs').textContent=isFinite(o.r)?fmt(o.r,calc.dec)+' '+calc.u:'—';const rt=document.getElementById('rtop');if(rt)rt.textContent=RFL||'Sin referencia';document.getElementById('ex').innerHTML=isDap(calc.id)?dapRes(o):calc.id==='ata'?ataRes(o):o.ex.map(l=>/^D\. aparente seco/.test(l)?'<div class="sec">'+l+'</div>':l).join('<br>')}
 function sv(){if(calc.id==='rec'){const d=new Date().toLocaleString('es',{dateStyle:'short',timeStyle:'short'}),rw=TB.map(r=>({v:calc.rf(pf(r[0]),pf(r[1])),k:(r[2]||'').trim()})).filter(x=>isFinite(x.v));if(!rw.length)return;rw.forEach(x=>(S.hist[calc.id]=S.hist[calc.id]||[]).push({r:x.v,ex:[],d,dk:todayK(),ref:x.k||undefined}));save();render();return}
  if(isCR(calc.id)){const g={};TB.forEach(r=>{const v=calc.rf(pf(r[0]),pf(r[1]));if(!isFinite(v))return;const k=(r[2]||'').trim();(g[k]=g[k]||[]).push(v)});const ks=Object.keys(g);if(!ks.length)return;const d=new Date().toLocaleString('es',{dateStyle:'short',timeStyle:'short'});ks.forEach(k=>{const a=g[k];(S.hist[calc.id]=S.hist[calc.id]||[]).push({r:a.reduce((x,y)=>x+y,0)/a.length,ex:[],pz:a,d,dk:todayK(),ref:k||undefined})});save();render();return}
-const o=R(calc.c(vals())),r=o.r;if(!isFinite(r))return;(S.hist[calc.id]=S.hist[calc.id]||[]).push({r,s:isFinite(o.s)?o.s:undefined,p:isFinite(o.p)?o.p:undefined,ex:o.ex,pz:calc.tbl?tvals().filter(isFinite):undefined,d:new Date().toLocaleString('es',{dateStyle:'short',timeStyle:'short'}),dk:todayK(),ref:(!calc.duo&&RFL)||undefined});save();render()}
+const o=R(calc.c(vals())),r=o.r;if(!isFinite(r))return;(S.hist[calc.id]=S.hist[calc.id]||[]).push({r,s:isFinite(o.s)?o.s:undefined,p:isFinite(o.p)?o.p:undefined,ex:o.ex,pz:calc.tbl?tvals().filter(isFinite):undefined,d:new Date().toLocaleString('es',{dateStyle:'short',timeStyle:'short'}),dk:todayK(),ref:(!calc.duo&&RFL)||undefined,lid:((S.dr||{})[calc.id]||{})._lid||undefined});save();render()}
 
 S.al=S.al||{on:true,min:30,fe:{M:'',T:'',N:'',P:''}};S.noal=S.noal||{};S.fired=S.fired||{};
 const WK=['M','T','N','P'];
@@ -1067,7 +1067,7 @@ function handle(raw){setSt('thinking');$('vt').textContent=raw;const t=norm(raw)
 })();
 </script><script>
 (()=>{
-const APPV='v99';const APPVER='1.0.0'; /* versión visible (semántica); APPV es el nº interno de compilación OTA */
+const APPV='v100';const APPVER='1.0.1'; /* versión visible (semántica); APPV es el nº interno de compilación OTA */
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1248,7 +1248,7 @@ const dataCard=()=>{const c=bkCfg(),l=bkList(),stale=!c.lastExp||Date.now()-c.la
  +'<p class="f" style="margin:0 0 4px">Última copia automática: <b>'+bkWhen(c.lastAuto||(l[0]&&l[0].t))+'</b></p>'
  +'<p class="f" style="margin:0 0 10px;'+(stale&&bkHas()?'color:#dc2626;font-weight:600':'')+'">Última copia exportada fuera del teléfono: <b>'+bkWhen(c.lastExp)+'</b>'+(stale&&bkHas()?' — conviene exportar una ahora':'')+'</p>'
  +'<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="b" onclick="bkExp()">Exportar copia</button><button class="g" onclick="bkSnapNow()">Crear copia ahora</button><label class="lbtn">Importar copia<input type="file" accept=".json,application/json" onchange="bkImp(this)"></label><button class="g" onclick="csvExp()">Historial (CSV)</button></div>'
- +snaps+(window.otaUI?window.otaUI():'')+'<p class="f" style="margin:10px 0 0">Versión '+APPVER+(window.__ota?' (actualizada desde GitHub)':'')+'</p></div>'};
+ +snaps+(window.lokitoUI?window.lokitoUI():'')+(window.otaUI?window.otaUI():'')+'<p class="f" style="margin:10px 0 0">Versión '+APPVER+(window.__ota?' (actualizada desde GitHub)':'')+'</p></div>'};
 const _his=hisHTML;hisHTML=function(){const h=_his();if(HSEL)return h;const i=h.indexOf('<!--HSB-->'),sb='<div class="hsb"><span class="hsi">'+IS('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>')+'</span><input id="hq" type="search" aria-label="Buscar en el historial" placeholder="Buscar referencia o resultado" value="'+esc(HQ)+'" oninput="HQ=this.value;hq()"><button class="hjb" aria-label="Ir a un día" onclick="const i=document.getElementById(\'hd\');try{i.showPicker()}catch(e){i.focus();i.click()}">'+IS('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')+'</button><input id="hd" type="date" tabindex="-1" aria-hidden="true" max="'+todayK()+'" onchange="hisJump(this.value)" style="position:absolute;right:0;bottom:0;opacity:0;width:1px;height:1px;pointer-events:none;margin:0;padding:0;border:0"></div><div id="hres"></div>';
  return (i<0?sb+'<div id="hlist">'+h+'</div>':h.slice(0,i)+sb+'<div id="hlist">'+h.slice(i)+'</div>')+dataCard()};
 /* ---- tendencia ---- */
@@ -1376,7 +1376,7 @@ const rb=document.createElement('div');rb.id='rbar';document.body.insertBefore(r
 function rbar(){const rs=document.getElementById('rs'),ok=calc&&tab==='med'&&!calc.duo&&calc.id!=='gra'&&rs&&rs.textContent&&rs.textContent!=='—';rb.className=ok?'on':'';if(ok)rb.innerHTML='<span>'+esc(calc.n)+'</span><b>'+esc(rs.textContent)+'</b>'}
 let RID=null;
 const _r=render;render=function(){try{const tk=todayK(),sh=((S.days[tk]||{}).s)||(S.sh||{})[tk],bs=document.getElementById('brandsub');if(bs)bs.textContent=new Date().toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'})+(sh&&SH[sh]?' · '+SH[sh][0]:'')}catch(e){}RECS=[];if(calc&&calc.id!==RID){RID=calc.id;const d=(S.dr||{})[calc.id];RFL=(d&&d._ref)||''}else if(!calc)RID=null;_r();rbar();if(tab==='his'&&HQ)hq()};
-const _u=upd;upd=function(){_u.apply(this,arguments);if(calc&&!calc.duo){const d=(S.dr||{})[calc.id];if(d&&typeof d==='object'&&d._ref!==RFL){d._ref=RFL;save()}}rbar()};
+const _u=upd;upd=function(){const _lid=calc?((S.dr||{})[calc.id]||{})._lid:null;_u.apply(this,arguments);if(calc&&!calc.duo){const d=(S.dr||{})[calc.id];if(d&&typeof d==='object'){let ch=false;if(d._ref!==RFL){d._ref=RFL;ch=true}if(_lid&&d._lid!==_lid){d._lid=_lid;ch=true}if(ch)save()}}rbar()};
 const _s=sv;sv=function(){const id=calc&&calc.id,n0=id?(S.hist[id]||[]).length:0;_s();toast(id&&(S.hist[id]||[]).length>n0?'Guardado ✓':'Faltan datos para guardar')};
 render();
 })();
@@ -1404,8 +1404,28 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=99,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=100,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
+
+/* ---- Mediciones de Lokito: enlace/código que precarga una medición ---- */
+window.lokitoUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Cargar medición de Lokito</b><p class="f" style="margin:4px 0 8px">Pegá el código que te mandó Lokito y la medición se abre precargada para confirmar con Guardar.</p><textarea id="lokc" rows="2" placeholder="Código de Lokito" style="margin:0 0 8px"></textarea><button class="b" onclick="lokitoImport(document.getElementById(\'lokc\').value)">Cargar medición</button></div>';
+const lokChk=str=>{let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)};
+window.lokitoImport=code=>{try{
+ const raw=String(code||'').trim().replace(/^.*[?&#]lokito=/,'').replace(/\s+/g,'');
+ if(!raw)throw new Error('vacío');
+ const json=decodeURIComponent(escape(atob(raw.replace(/-/g,'+').replace(/_/g,'/'))));
+ const o=JSON.parse(json);
+ const base=JSON.stringify({id:o.id,calc:o.calc,ref:o.ref,vals:o.vals});
+ if(!o.id||lokChk(base)!==o.chk)throw new Error('verificación');
+ const c=CALCS.find(x=>x.id===o.calc);
+ if(!c||c.tbl||c.duo)throw new Error('medición no soportada todavía');
+ if(((S.hist[o.calc]||[]).some(e=>e.lid===o.id))){toast('Esa medición de Lokito ya está guardada');return}
+ const d={_ref:o.ref||'',_lid:o.id};
+ c.f.forEach(f=>{if(o.vals&&o.vals[f[0]]!==undefined)d[f[0]]=String(o.vals[f[0]]).replace('.',',')});
+ (S.dr=S.dr||{})[o.calc]=d;save();
+ tab='med';open_(o.calc);
+ toast('Medición de Lokito cargada: revisá y tocá Guardar');
+}catch(e){toast('El código de Lokito no es válido')}};
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
 window.otaCheck=async man=>{if(busy)return;if(!localStorage.getItem('ota_base')){if(man){toast('Primero guardá la dirección');msg('Falta guardar la dirección.')}return}
