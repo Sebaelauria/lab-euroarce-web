@@ -1067,7 +1067,7 @@ function handle(raw){setSt('thinking');$('vt').textContent=raw;const t=norm(raw)
 })();
 </script><script>
 (()=>{
-const APPV='v100';const APPVER='1.0.1'; /* versión visible (semántica); APPV es el nº interno de compilación OTA */
+const APPV='v101';const APPVER='1.0.2'; /* versión visible (semántica); APPV es el nº interno de compilación OTA */
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1404,7 +1404,7 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=100,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=101,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 
 /* ---- Mediciones de Lokito: enlace/código que precarga una medición ---- */
@@ -1426,6 +1426,13 @@ window.lokitoImport=code=>{try{
  tab='med';open_(o.calc);
  toast('Medición de Lokito cargada: revisá y tocá Guardar');
 }catch(e){toast('El código de Lokito no es válido')}};
+
+/* Enlace de Lokito: al abrirse desde labeuroarce://medicion?lokito=... precarga la medición */
+try{const AP2=Capacitor.Plugins.App;if(AP2){
+ const lokUrl=u=>{try{const m=String(u||'').match(/[?&#]lokito=([^&]+)/);if(m)lokitoImport(decodeURIComponent(m[1]))}catch(e){}};
+ if(AP2.addListener)AP2.addListener('appUrlOpen',e=>lokUrl(e&&e.url));
+ if(AP2.getLaunchUrl)AP2.getLaunchUrl().then(r=>lokUrl(r&&r.url)).catch(()=>{});
+}}catch(e){}
 window.otaSave=()=>{const v=(document.getElementById('otab').value||'').trim();if(v&&!/^https:\/\//i.test(v)){toast('La dirección tiene que empezar con https://');return}localStorage.setItem('ota_base',v);toast(v?'Dirección guardada':'Dirección borrada')};
 let busy=false,last=0;
 window.otaCheck=async man=>{if(busy)return;if(!localStorage.getItem('ota_base')){if(man){toast('Primero guardá la dirección');msg('Falta guardar la dirección.')}return}
