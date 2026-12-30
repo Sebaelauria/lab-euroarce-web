@@ -862,7 +862,7 @@ history.replaceState({tab:'med',c:null},'');render();
 </script>
 <script>
 (()=>{
-const APPV='v104';const APPVER='1.1.2'; /* versión visible (semántica); APPV es el nº interno de compilación OTA */
+const APPV='v105';const APPVER='1.1.3'; /* versión visible (semántica); APPV es el nº interno de compilación OTA */
 const nzs=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const tz=document.createElement('div');tz.id='tz';document.body.appendChild(tz);
 window.toast=m=>{tz.textContent=m;tz.className='on';clearTimeout(tz._t);tz._t=setTimeout(()=>{tz.className=''},2200)};
@@ -1043,7 +1043,7 @@ const dataCard=()=>{const c=bkCfg(),l=bkList(),stale=!c.lastExp||Date.now()-c.la
  +'<p class="f" style="margin:0 0 4px">Última copia automática: <b>'+bkWhen(c.lastAuto||(l[0]&&l[0].t))+'</b></p>'
  +'<p class="f" style="margin:0 0 10px;'+(stale&&bkHas()?'color:#dc2626;font-weight:600':'')+'">Última copia exportada fuera del teléfono: <b>'+bkWhen(c.lastExp)+'</b>'+(stale&&bkHas()?' — conviene exportar una ahora':'')+'</p>'
  +'<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="b" onclick="bkExp()">Exportar copia</button><button class="g" onclick="bkSnapNow()">Crear copia ahora</button><label class="lbtn">Importar copia<input type="file" accept=".json,application/json" onchange="bkImp(this)"></label><button class="g" onclick="csvExp()">Historial (CSV)</button></div>'
- +snaps+(window.lokitoUI?window.lokitoUI():'')+(window.otaUI?window.otaUI():'')+'<p class="f" style="margin:10px 0 0">Versión '+APPVER+(window.__ota?' (actualizada desde GitHub)':'')+'</p></div>'};
+ +snaps+(window.otaUI?window.otaUI():'')+'<p class="f" style="margin:10px 0 0">Versión '+APPVER+(window.__ota?' (actualizada desde GitHub)':'')+'</p></div>'};
 const _his=hisHTML;hisHTML=function(){const h=_his();if(HSEL)return h;const i=h.indexOf('<!--HSB-->'),sb='<div class="hsb"><span class="hsi">'+IS('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>')+'</span><input id="hq" type="search" aria-label="Buscar en el historial" placeholder="Buscar referencia o resultado" value="'+esc(HQ)+'" oninput="HQ=this.value;hq()"><button class="hjb" aria-label="Ir a un día" onclick="const i=document.getElementById(\'hd\');try{i.showPicker()}catch(e){i.focus();i.click()}">'+IS('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')+'</button><input id="hd" type="date" tabindex="-1" aria-hidden="true" max="'+todayK()+'" onchange="hisJump(this.value)" style="position:absolute;right:0;bottom:0;opacity:0;width:1px;height:1px;pointer-events:none;margin:0;padding:0;border:0"></div><div id="hres"></div>';
  return (i<0?sb+'<div id="hlist">'+h+'</div>':h.slice(0,i)+sb+'<div id="hlist">'+h.slice(i)+'</div>')+dataCard()};
 /* ---- tendencia ---- */
@@ -1199,11 +1199,10 @@ window.wgCard=()=>'';
  const push=async force=>{if(WG.busy)return;let j;try{j=JSON.stringify(map())}catch(e){return}if(force!==true&&j===WG.last)return;WG.busy=true;
   try{const r=await send(j);WG.last=j;setMsg(ok(j,r))}catch(e){setMsg('No se pudo enviar al widget: '+String((e&&e.message)||e))}finally{WG.busy=false}};
  setTimeout(()=>push(true),1200);setInterval(push,3000);document.addEventListener('visibilitychange',()=>push(true))})();
-const CURV=104,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
+const CURV=105,cur=()=>+(window.__ota||CURV),base=()=>(localStorage.getItem('ota_base')||'').trim().replace(/\/*$/,'/'),msg=m=>{const e=document.getElementById('otas');if(e)e.textContent=m};
 window.otaUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Actualizar la app sin instalar un APK nuevo</b><p class="f" style="margin:4px 0 8px">Pegá una sola vez la dirección donde están los archivos de actualización.</p><input id="otab" placeholder="https://raw.githubusercontent.com/USUARIO/lab-euroarce-web/main/" value="'+esc(localStorage.getItem('ota_base')||'')+'" style="margin:0 0 8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" onclick="otaSave()">Guardar dirección</button><button class="b" onclick="otaCheck(true)">Buscar actualización</button></div><p class="f" id="otas" style="margin:8px 0 0"></p></div>';
 
 /* ---- Mediciones de Lokito: enlace/código que precarga una medición ---- */
-window.lokitoUI=()=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)"><b style="font-size:14px">Cargar medición de Lokito</b><p class="f" style="margin:4px 0 8px">Pegá el código que te mandó Lokito y la medición se abre precargada para confirmar con Guardar.</p><textarea id="lokc" rows="2" placeholder="Código de Lokito" style="margin:0 0 8px"></textarea><button class="b" onclick="lokitoImport(document.getElementById(\'lokc\').value)">Cargar medición</button></div>';
 const lokChk=str=>{let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)};
 window.lokitoImport=code=>{try{
  const raw=String(code||'').trim().replace(/^.*[?&#]lokito=/,'').replace(/\s+/g,'');
